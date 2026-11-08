@@ -40,7 +40,10 @@
      (Florian: soll sofort zu sehen sein), dazu eine Zeile bei HIRE ME in der Gasse; Vorlage und Skript in lebenslauf/
      (außerhalb von prototypes/). Station 2: Ausbildung auf zwei Jahre verkürzt, Station 7: Tools seit 2026.
      Fakten nur aus Florians Lebenslauf (references/privat/, lokal) und seinen Angaben im Chat (STAND.md, 16.10.):
-     Umstieg in die IT seit 12/2025, der Server läuft nicht mehr, kein Boot.dev. EN/DE. Vorschau-Server (lädt GLB). -->
+     Umstieg in die IT seit 12/2025, der Server läuft nicht mehr, kein Boot.dev. EN/DE. Vorschau-Server (lädt GLB).
+     Runde 107: auf Deutsch zwei Lebensläufe (Fachinformatiker Systemintegration = FISI, Anwendungsentwicklung =
+     FIAE) überall nebeneinander, auf Englisch weiter ein allgemeiner CV. -->
+
 <script>
   try {
     const q = new URLSearchParams(location.search).get('lang');
@@ -267,8 +270,16 @@
     .balken::before, .balken i { width: 4px; }
   }
   @media (max-width: 480px) { .leiste .pille.voll span { display: none; } }
-  .pille.cv .cv-kurz { display: none; }                       /* Runde 88: schmal heißt der Lebenslauf „CV“ */
-  @media (max-width: 480px) { .pille.cv .cv-lang { display: none; } .pille.cv .cv-kurz { display: inline; } }
+  /* Runde 107: auf Deutsch zwei Pillen (FISI, FIAE), schmal ohne das Wort „Lebenslauf“; der title nennt die Fassung */
+  /* Schmal (bis 480 px) passen fünf Pillen nur knapp: Lebenslauf-Pillen ohne Symbol, ✕ ohne „Home“, engere Abstände */
+  @media (max-width: 480px) {
+    .pille.cv .cv-lang { display: none; }
+    :root[lang="de"] .pille.cv { padding: 10px 12px; }
+    :root[lang="de"] .pille.cv .sym { display: none; }
+    :root[lang="de"] .leiste { gap: 6px; }
+    .pille.heim .heim-wort { display: none; }
+    .kopf .knopf { padding-left: 15px; padding-right: 15px; }   /* „Lebenslauf Anwendungsentwicklung“ in einer Zeile */
+  }
 
   /* Ohne WebGL: alles als ruhige Liste untereinander */
   .ohne-3d #welt, .ohne-3d .bahn, .ohne-3d .karte::before { display: none; }
@@ -296,8 +307,12 @@
 <nav class="leiste" aria-label="Navigation">
   <a class="pille cv" lang="en" href="lebenslauf/Florian-Kierski-CV.pdf" target="_blank" rel="noopener">
     <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>CV</a>
-  <a class="pille cv" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf.pdf" target="_blank" rel="noopener">
-    <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg><span class="cv-lang">Lebenslauf</span><span class="cv-kurz">CV</span></a>
+  <a class="pille cv" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf-FISI.pdf" target="_blank" rel="noopener"
+    title="Lebenslauf Fachinformatiker Systemintegration (PDF)">
+    <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg><span class="cv-lang">Lebenslauf </span>FISI</a>
+  <a class="pille cv" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf-FIAE.pdf" target="_blank" rel="noopener"
+    title="Lebenslauf Fachinformatiker Anwendungsentwicklung (PDF)">
+    <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg><span class="cv-lang">Lebenslauf </span>FIAE</a>
   <a class="pille voll" href="#s-weiter">
     <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
     <span><span lang="en">Contact</span><span lang="de">Kontakt</span></span></a>
@@ -305,7 +320,7 @@
     <button type="button" data-sprache="en">EN</button><button type="button" data-sprache="de">DE</button>
   </div>
   <a class="pille heim" href="./" title="Florian Kierski">
-    <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>Home</a>
+    <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg><span class="heim-wort">Home</span></a>
 </nav>
 
 <nav class="seitennav" aria-label="Florian">
@@ -346,8 +361,12 @@
     <a class="knopf leer" href="#s-weiter"><span lang="en">Contact</span><span lang="de">Kontakt</span></a>
     <a class="knopf leer" lang="en" href="lebenslauf/Florian-Kierski-CV.pdf" target="_blank" rel="noopener">
       <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>CV (PDF)</a>
-    <a class="knopf leer" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf.pdf" target="_blank" rel="noopener">
-      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Lebenslauf (PDF)</a>
+    <a class="knopf leer" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf-FISI.pdf" target="_blank" rel="noopener"
+      title="Lebenslauf Fachinformatiker Systemintegration (PDF)">
+      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Lebenslauf Systemintegration</a>
+    <a class="knopf leer" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf-FIAE.pdf" target="_blank" rel="noopener"
+      title="Lebenslauf Fachinformatiker Anwendungsentwicklung (PDF)">
+      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Lebenslauf Anwendungsentwicklung</a>
   </div>
 </header>
 
@@ -546,8 +565,12 @@
       <span lang="en">Write to me</span><span lang="de">Schreib mir</span></a>
     <a class="knopf leer klein" lang="en" href="lebenslauf/Florian-Kierski-CV.pdf" target="_blank" rel="noopener">
       <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>CV (PDF)</a>
-    <a class="knopf leer klein" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf.pdf" target="_blank" rel="noopener">
-      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Lebenslauf (PDF)</a></div></div></div>
+    <a class="knopf leer klein" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf-FISI.pdf" target="_blank" rel="noopener"
+      title="Lebenslauf Fachinformatiker Systemintegration (PDF)">
+      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Lebenslauf FISI</a>
+    <a class="knopf leer klein" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf-FIAE.pdf" target="_blank" rel="noopener"
+      title="Lebenslauf Fachinformatiker Anwendungsentwicklung (PDF)">
+      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Lebenslauf FIAE</a></div></div></div>
   <div class="mehr"><div>
   <p><span lang="en">Next I want to learn it properly: an apprenticeship as an IT specialist, in application development
     or system integration. I bring what I know about users, requirements and clear documentation, and I want to learn
@@ -565,8 +588,12 @@
       <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg>GitHub</a>
     <a class="knopf leer" lang="en" href="lebenslauf/Florian-Kierski-CV.pdf" target="_blank" rel="noopener">
       <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>CV (PDF)</a>
-    <a class="knopf leer" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf.pdf" target="_blank" rel="noopener">
-      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Lebenslauf (PDF)</a>
+    <a class="knopf leer" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf-FISI.pdf" target="_blank" rel="noopener"
+      title="Lebenslauf Fachinformatiker Systemintegration (PDF)">
+      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Lebenslauf Systemintegration</a>
+    <a class="knopf leer" lang="de" href="lebenslauf/Florian-Kierski-Lebenslauf-FIAE.pdf" target="_blank" rel="noopener"
+      title="Lebenslauf Fachinformatiker Anwendungsentwicklung (PDF)">
+      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Lebenslauf Anwendungsentwicklung</a>
   </div>
   <p class="leise" style="margin-top: 14px"><span lang="en">Or on Discord:</span><span lang="de">Oder auf Discord:</span> nennmichschinken</p>
   <p class="leise recht"><a href="impressum.html" data-seite="impressum"><span lang="en">Legal notice</span><span lang="de">Impressum</span></a>

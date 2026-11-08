@@ -740,7 +740,8 @@ LADEN.farben(TOUR.map(r => farben(r).k));
 // Hauptknopf [Text, Symbol].
 const GH = 'https://github.com/NennMichSchinken', MAIL = 'florian@floriankierski.de';   // beide öffentlich
 // Runde 88: Lebenslauf als PDF (mit Telefon, ohne Anschrift); Florian will ihn auch bei HIRE ME, als Zeile unter GitHub
-const CV = { en: 'lebenslauf/Florian-Kierski-CV.pdf', de: 'lebenslauf/Florian-Kierski-Lebenslauf.pdf' };
+const CV = { en: 'lebenslauf/Florian-Kierski-CV.pdf',   // Runde 107: auf Deutsch zwei Fassungen
+  fisi: 'lebenslauf/Florian-Kierski-Lebenslauf-FISI.pdf', fiae: 'lebenslauf/Florian-Kierski-Lebenslauf-FIAE.pdf' };
 // Ehrlich (Florian, Runde 37): Er schreibt den Code nicht selbst, sondern gibt Konzept und Anweisungen; so steht es
 // auch im Lebenslauf und im LumenUI-README.
 // Unterseiten, die es als Prototyp schon gibt (Runde 50): der Hauptknopf der Karte führt dorthin statt ins Leere
@@ -889,7 +890,8 @@ const TEXTE = {
                   ['globe', 'Deutschland', 'MEZ/MESZ']],
           abschnitt: 'So erreichst du mich', zeilen: [['mail', 'E-Mail', MAIL, `mailto:${MAIL}`],
             ['message-circle', 'Discord', 'nennmichschinken'], ['code', 'GitHub', 'NennMichSchinken', GH],
-            ['file-text', 'Lebenslauf', 'PDF', CV.de]],
+            ['file-text', 'Lebenslauf', 'Systemintegration', CV.fisi],
+            ['file-text', 'Lebenslauf', 'Anwendungsentwicklung', CV.fiae]],
           los: ['Jetzt Kontakt aufnehmen', 'arrow-right'] } },
 };
 // Symbole: Lucide 1.50.0 (lucide.dev), ISC-Lizenz, (c) Lucide Contributors; dieselbe Sammlung nutzen Florians Tools.
