@@ -37,6 +37,9 @@
     background: var(--hg); color: #2d2b45; text-align: center; font: 16px/1.4 'Hanken Grotesk', system-ui, sans-serif;
     transition: opacity .7s; }
   #laden.weg { opacity: 0; pointer-events: none; }
+  /* Runde 113 (Florian): im Winter weiß wie die Schneeszene (Klasse winter am html, Skript direkt nach #laden) */
+  :root.winter, :root.winter body, :root.winter #laden { background: #F8FAFD; }
+  :root.winter #laden .tipp { background: rgba(232, 238, 246, .9); }
   #laden .punkte { display: flex; justify-content: center; gap: 14px; margin-bottom: 32px; }
   #laden .punkte i { width: 26px; height: 26px; border-radius: 50%; background: #fff; display: grid; place-items: center;
     box-shadow: 0 3px 10px rgba(45, 43, 69, .22); transition: background-color .35s, transform .35s; }
@@ -279,9 +282,23 @@
   #sprachwahl button { border: 0; background: none; font: 700 14px/1 'Hanken Grotesk', system-ui, sans-serif;
     color: var(--tinte); padding: 8px 12px; border-radius: 999px; cursor: pointer; opacity: .65; }
   #sprachwahl button[aria-pressed="true"] { background: #fff; opacity: 1; box-shadow: 0 1px 3px rgba(45, 43, 69, .15); }
+  /* Tag/Nacht (Runde 115, erst im Winter): runder Knopf links neben der Sprache, Sonne bzw. Mond selbst gezeichnet
+     (Form aus Runde 97); Breite der Sprachwahl setzt das Skript (--sprachbreite) */
+  #nacht { position: fixed; top: 16px; right: calc(16px + var(--sprachbreite, 92px) + 8px); z-index: 1; width: 38px;
+    height: 38px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255, 249, 242, .92); color: #e8922c; cursor: pointer; box-shadow: 0 3px 12px rgba(45, 43, 69, .12);
+    transition: background .5s, color .5s, transform .2s; }
+  #nacht[hidden], body.standbild #nacht { display: none; }
+  #nacht:hover { transform: scale(1.06); }
+  #nacht:focus-visible { outline: 3px solid #ff8a5c; outline-offset: 3px; }
+  #nacht svg { grid-area: 1 / 1; width: 20px; height: 20px; transition: opacity .4s, transform .5s; }
+  #nacht .mond { opacity: 0; transform: rotate(-50deg) scale(.5); }
+  #nacht.nacht { background: rgba(47, 56, 102, .94); color: #ffe2a0; }
+  #nacht.nacht .sonne { opacity: 0; transform: rotate(50deg) scale(.5); }
+  #nacht.nacht .mond { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
     .schwingt { animation: none; }
-    #karte .flaeche, #marker, .marker, .marker *, #tour, .station, #standbild { transition: none; }
+    #karte .flaeche, #marker, .marker, .marker *, #tour, .station, #standbild, #nacht, #nacht svg { transition: none; }
     #laden .punkte i, #neu3d .punkte i { animation: none !important; }
   }
   @media (min-width: 761px) and (max-height: 1100px) {    /* bis 1080 p (auch Florians 21 : 9): etwas dichter */
@@ -320,6 +337,7 @@
     #neu3d { left: 10px; right: auto; top: 10px; bottom: auto; }
     #tour { bottom: 34px; }                              /* darunter Impressum und Datenschutz */
     #recht { right: 50%; translate: 50% 0; bottom: 6px; background: none; }
+    html.nacht-an #recht, html.nacht-an #recht a { color: #d9d6ec; }   /* Runde 115: nachts ohne Fläche sonst unlesbar */
   }
 </style>
 <link rel="stylesheet" href="schriften/schriften.css">
@@ -603,6 +621,8 @@
 // Ladebildschirm (Runde 38): steht sofort, noch bevor Three.js vom CDN da ist. Das Modul meldet über window.LADEN
 // Ladenfarben, Fortschritt (0–1), Fertig oder Fehler. Sprache wie die Karte (EN Standard, DE wenn gewählt).
 (() => {
+  const monat = new Date().getMonth();                       // wie istWinter() in js/winter.js (Dez., Jan.)
+  if (monat === 11 || monat === 0) document.documentElement.classList.add('winter');
   let de = false;
   try { de = localStorage.getItem('nullAlleySprache') === 'de'; } catch (e) { /* ohne Speicher */ }
   const T = de
@@ -675,6 +695,12 @@
 </nav>
 <nav id="recht" aria-label="Impressum, Datenschutz"><a href="impressum.html" data-seite="impressum">Legal notice</a>
   <span aria-hidden="true">·</span><a href="datenschutz.html" data-seite="datenschutz">Privacy</a></nav>
+<button id="nacht" type="button" hidden aria-pressed="false">
+  <svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g
+    stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+  <svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"
+    d="M15.5 3.2a8.8 8.8 0 1 0 5.3 15.1A7.2 7.2 0 0 1 15.5 3.2z"/><circle cx="18.5" cy="6" r="1.1" fill="currentColor"/></svg>
+</button>
 <div id="sprachwahl" role="group" aria-label="Language / Sprache"><button type="button" data-sprache="en">EN</button><button
   type="button" data-sprache="de">DE</button></div>
 <aside id="karte" aria-live="polite">
@@ -704,12 +730,16 @@
 <script type="module">
 import * as THREE from 'three';
 import { glbLader, pause } from './js/laden.js';
+import { jahreszeit, FARBEN as JZFARBEN, himmel, draufsicht, schneefall, lichthof, NEBEL as JZNEBEL, DUNST,
+         winterFarben, dunstRand, NACHT as JZNACHT, nachtHimmel, nachtStart, nachtMerken, nachtGemerkt, nachtNachUhr,
+         fensterLicht, LAMPEN, nachtlichtLaden } from './js/winter.js';   // Winter (Runden 109–117)
 
 performance.mark('gasse:modul');                           // Phasen fürs Messen (?messen, messen.js)
 const NAME = new URLSearchParams(location.search).get('glb') || 'diorama';
 const NUR_BILD = new URLSearchParams(location.search).has('standbild');   // nur zum Testen: Standbild wie ohne WebGL
 const BASE = 'modelle/';
 const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const JZ = jahreszeit();                                    // Winter vom 1. Dezember bis 31. Januar (Runde 117)
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
 const clamp = THREE.MathUtils.clamp;
@@ -1250,6 +1280,10 @@ function beschrifteRecht() {
   d.textContent = sprache === 'de' ? 'Datenschutz' : 'Privacy';
   $('sprachwahl').querySelectorAll('button')
     .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sprache === sprache)));
+  const n = $('nacht');                                     // Runde 115: Tag/Nacht
+  n.title = sprache === 'de' ? 'Nacht' : 'Night';
+  n.setAttribute('aria-label', n.title);
+  document.documentElement.style.setProperty('--sprachbreite', $('sprachwahl').offsetWidth + 'px');
 }
 RECHT.addEventListener('click', e => {
   const a = e.target.closest('a[data-seite]');
@@ -1357,9 +1391,12 @@ const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.3, 20
 // Beim Aufbauen gilt farbe2; uSchatten blendet am Ende weich auf farbe (Schatten legen sich).
 const VERT = `
   attribute vec4 farbe; attribute vec3 farbe2;
+  attribute vec3 nachtlicht;                                // Runde 116: Nachtlicht / Tageslicht, Wurzel aus Wert / 12
+  varying vec3 vNachtL;
   uniform float uSchatten;
   varying vec4 vCol; varying vec3 vPos;
   void main() {
+    vNachtL = nachtlicht * nachtlicht * 12.0;
     vCol = uSchatten >= 1.0 ? farbe :
       vec4(pow(mix(pow(clamp(farbe.rgb + (farbe2 * 255.0 - 128.0) / 127.0, 0.0, 1.0), vec3(2.2)),
                    pow(farbe.rgb, vec3(2.2)), uSchatten), vec3(1.0 / 2.2)), farbe.a);
@@ -1369,8 +1406,8 @@ const VERT = `
   }`;
 const FRAG = `
   uniform float uVox; uniform float uHL; uniform float uAlpha; uniform vec4 uLaub; uniform float uFlach;
-  uniform vec4 uNebel; uniform vec3 uNebelFarbe;
-  varying vec4 vCol; varying vec3 vPos;
+  uniform vec4 uNebel; uniform vec3 uNebelFarbe; uniform vec4 uDunst; uniform vec3 uDunstFarbe;
+  varying vec4 vCol; varying vec3 vPos; varying vec3 vNachtL;
   #ifdef SCHNITT
   uniform float uSchnitt;                                 // nur beim Aufbauen (Baum, Grün, Straßenleben; Runde 40)
   #endif
@@ -1392,7 +1429,8 @@ const FRAG = `
     float k = floor(art * 255.0 + 0.5);
     vec3 v0 = floor(q - N * 0.5);                         // Voxel (Birnen sind einzelne Voxel)
     float h = hash(floor(q / 12.0)), hv = hash(v0);
-    bool kette = k < 234.0, lauf = !kette && k < 238.0, schirm = !kette && !lauf && k < 244.0;
+    // Runde 110: 228 = Birnen des Winters (js/winter.js, 3d/diorama/winter.py), glimmen ruhig zwischen 75 und 100 %
+    bool sanft = k < 230.0, kette = k < 234.0, lauf = !kette && k < 238.0, schirm = !kette && !lauf && k < 244.0;
     float quer = clamp(dot(vPos.xz - uNebel.xy, vec2(0.7071)) / 30.0 + 0.5, 0.0, 1.0);
     float an = uAn - (quer * 1.2 + h * 0.5 + (kette ? hv * 0.3 : 0.0));
     float v = mix(0.2, 1.0, smoothstep(0.0, 0.3, an));
@@ -1403,11 +1441,23 @@ const FRAG = `
     } else if (schirm) {
       float h4 = hash(floor(q / 4.0));
       v *= 1.0 + 0.08 * sin(uZeit * (5.0 + 4.0 * h4) + h4 * 6.283);
+    } else if (sanft) {
+      v *= 0.875 + 0.125 * sin(uZeit * (0.6 + 0.6 * hv) + hv * 40.0);
     } else if (kette) {
       float w = 0.5 + 0.5 * sin(uZeit * (1.2 + 1.6 * hv) + hv * 40.0);
       v *= mix(0.3, 1.0, smoothstep(0.0, 0.7, w));
     }
     return v;
+  }
+  // Winter (js/winter.js). uBoden: Boden um den Block neu getönt (rgb linear, a = Helligkeit der alten Grundfarbe,
+  // 0 = aus; im Winter schneeweiß hinter der gebackenen Decke). Runde 117: Shader-Schnee (uSchnee, Draufsicht-Karten)
+  // und Abendtönung (uAbend) sind raus, es gibt nur noch die gebackene Decke.
+  // uNachtL (Runde 117): Stärke des gebackenen Nachtlichts, wächst, während die Lichter nacheinander angehen
+  uniform vec4 uBoden; uniform float uNacht; uniform vec3 uNachtTon; uniform float uNachtL; uniform float uXmas;
+  float rausch(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(vec3(i, 0.5)), hash(vec3(i + vec2(1.0, 0.0), 0.5)), f.x),
+               mix(hash(vec3(i + vec2(0.0, 1.0), 0.5)), hash(vec3(i + vec2(1.0, 1.0), 0.5)), f.x), f.y);
   }
   void main() {
     #ifdef SCHNITT
@@ -1454,7 +1504,10 @@ const FRAG = `
     bool gross = uLaub.x > 0.0 && laub;
     if (gross) q = (q - uLaub.yzw) / uLaub.x;            // Kronenwürfel = ein Voxel
     float fp = length(fwidth(q));                         // Voxel je Pixel
-    if (art > 0.42 && art < 0.9) {                        // Kachelboden (Kachel 32 bzw. 16 Voxel, Fuge 1 Voxel)
+    if (uBoden.a > 0.0) {                                 // Boden neu getönt (Runde 109): Licht = Helligkeit
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722)) / uBoden.a;   // im Verhältnis zur alten Grundfarbe, ohne Kacheln
+      c = uBoden.rgb * l * (0.96 + 0.08 * rausch(vPos.xz * 0.9));
+    } else if (art > 0.42 && art < 0.88) {                 // Kachelboden (Kachel 32 bzw. 16 Voxel, Fuge 1 Voxel)
       float size = art < 0.6 ? 32.0 : 16.0;
       vec3 t = q / size;
       vec3 f = fract(t); vec3 d = min(f, 1.0 - f) + abs(N) * 9.0;
@@ -1485,7 +1538,7 @@ const FRAG = `
       float fuge = (1.0 - smoothstep(0.3 - fw, 0.3 + fw, e)) * (1.0 - smoothstep(1.5, 4.0, fp));
       c *= hell;
       c = mix(c, c * 0.8, fuge);
-    } else if (art < 0.9 && (laub || uFlach < 0.5)) {   // Voxelraster: Laub immer, Festes nur im alten Modus
+    } else if (art < 0.88 && (laub || uFlach < 0.5)) {   // Voxelraster: Laub immer, Festes nur im alten Modus
       float jit = art > 0.1 ? 0.06 : 0.04, kante = art > 0.1 ? 0.05 : 0.1;   // Laub ruhiger als in Blender (0,12)
       float fern = smoothstep(0.6, 2.0, fp);
       vec3 f = fract(q); vec3 d = min(f, 1.0 - f) + abs(N);
@@ -1495,10 +1548,38 @@ const FRAG = `
       float h = hash(floor(q - N * (gross ? 0.3 : 0.5)));  // 0,3: Halbwürfel (Büschel) liegen nie auf der Grenze
       c *= mix(mix(1.0 - jit, 1.0 + jit, h), 1.0, fern) * (1.0 - linie * kante);
     }
-    if (art > 0.9) c *= leuchten(art, q, N);
+    // Runde 115 (Florian: typische Weihnachtsfarben): im Winter tragen die bunten Birnen der Ketten der Gasse (232,
+    // pink, türkis, gelb) rot, grün, blau, orange oder gelb (je Birne nach Zufall), warmweiße bleiben warmweiß
+    if (uXmas > 0.5 && art > 0.88 && floor(art * 255.0 + 0.5) > 230.0 && floor(art * 255.0 + 0.5) < 234.0) {
+      float hell = max(c.r, max(c.g, c.b));
+      vec3 n0 = c / max(hell, 1e-4);
+      if (!(n0.r > 0.9 && n0.g > 0.55 && n0.b > 0.25)) {   // nicht warmweiß (#FFD58A: 1 / 0,67 / 0,26 linear)
+        float w = floor(hash(floor(q - N * 0.5) + 11.0) * 5.0);
+        // Farben wie XMAS in winter.py (Florians Fotos), linear: #FF2D3F, #1ED98B, #3D9BFF, #FF7A14, #FFD23C
+        vec3 f = w < 1.0 ? vec3(1.0, 0.026, 0.05) : w < 2.0 ? vec3(0.013, 0.694, 0.258) : w < 3.0 ? vec3(0.047, 0.328, 1.0)
+               : w < 4.0 ? vec3(1.0, 0.195, 0.007) : vec3(1.0, 0.644, 0.045);
+        c = f * min(hell, 1.0);                         // nicht über 1: sonst wird Orange gelb
+      }
+    }
+    if (art > 0.88) c *= leuchten(art, q, N);
+    // Runde 115: Nacht (Tönung): Nicht-Leuchtendes im Mondlicht (blau, dunkel), Leuchtendes bleibt hell, etwas kräftiger
+    // Runde 116: dazu das gebackene Licht von Laternen, Fenstern und Birnen (Verhältnis zum Tageslicht, *_nacht.webp);
+    // ohne die Datei ist vNachtL 0 und es bleibt bei der Tönung. Runde 117: Stärke uNachtL (Lichter gehen nacheinander an)
+    if (uNacht > 0.0) {
+      vec3 dazu = art > 0.88 ? vec3(0.0) : c * vNachtL;
+      c *= art > 0.88 ? vec3(1.0 + 0.15 * uNacht) : mix(vec3(1.0), uNachtTon, uNacht);
+      c += dazu * uNachtL;
+    }
     // Boden-Nebel: mit dem Abstand vom Block (uNebel = Mitte x, z, Radius Anfang, Ende) weich in die Hintergrundfarbe,
     // so sieht man weder Kante noch Horizont, und die Fugen flimmern in der Ferne nicht
-    c = mix(c, uNebelFarbe, smoothstep(uNebel.z, uNebel.w, length(vPos.xz - uNebel.xy)));
+    float fernN = smoothstep(uNebel.z, uNebel.w, length(vPos.xz - uNebel.xy));
+    c = mix(c, uNebelFarbe, fernN);
+    // Runde 113: Schneewetter, weiß-bläulicher Schleier, hinter dem Blickpunkt stärker (nur im Winter);
+    // läuft aus, wo der Boden in den Horizont übergeht (sonst eine Kante zum Himmel)
+    // Runde 115: Leuchtendes nur zu einem Viertel (sonst wirken die Birnen in der Nacht matt und oliv)
+    if (uDunst.x > 0.0)
+      c = mix(c, uDunstFarbe, (uDunst.y + uDunst.x * smoothstep(-12.0, 45.0, length(vPos - cameraPosition) - uDunst.z))
+                              * (1.0 - fernN) * (art > 0.88 ? 0.25 : 1.0));
     c = mix(c, c * 1.12 + vec3(0.03, 0.015, 0.0), uHL);  // Laden unter der Maus: nur leicht heller
     gl_FragColor = vec4(min(c, 1.0), uAlpha);
     #include <colorspace_fragment>
@@ -1516,12 +1597,18 @@ const SONNENSCHATTEN = { uSonneMat: { value: new THREE.Matrix4() }, uSonneTiefe:
 // von allen Materialien geteilt; Kopien (clone) bekommen sie danach wieder, sonst hätten sie eigene Werte
 // Leuchtendes (Runde 96): uAn Sekunden seit dem Anschalten (−1 = aus, groß = alles an), uZeit für Funkeln und Lauflicht
 const AN = { value: RUHIG ? 1e4 : -1 }, ZEIT = { value: 0 }, LEBEN = { value: RUHIG ? 0 : 1 };
+// Winter (js/winter.js): alles aus außerhalb des Winters
+const JAHR = { // Runde 113: Schneewetter: x hinten, y überall, z Abstand Kamera–Blickpunkt (m)
+               uDunst: { value: new THREE.Vector4(0, 0, 100, 0) }, uDunstFarbe: { value: new THREE.Color() },
+               // Runde 115: Nacht (0 = Tag, 1 = Nacht, weich dazwischen), Ton linear; Runde 117: uNachtL gebackenes Licht
+               uNacht: { value: 0 }, uNachtTon: { value: new THREE.Vector3(...JZNACHT.ton) }, uNachtL: { value: 0 },
+               uXmas: { value: JZ.winter ? 1 : 0 } };          // Runde 115: Ketten der Gasse in Weihnachtsfarben
 const GEMEINSAM = { uFlach: FLACH, uNebel: NEBEL, uNebelFarbe: NEBELFARBE, uSchatten: SCHATTEN, uSonne: SONNE,
-                    uAmb: AMB, uAn: AN, uZeit: ZEIT, uLeben: LEBEN, ...SONNENSCHATTEN };
+                    uAmb: AMB, uAn: AN, uZeit: ZEIT, uLeben: LEBEN, ...SONNENSCHATTEN, ...JAHR };
 const voxMat = (hl = 0, alpha = 1, laub = [0, 0, 0, 0]) => new THREE.ShaderMaterial({
   vertexShader: VERT, fragmentShader: FRAG, transparent: alpha < 1, depthWrite: alpha >= 1,
   uniforms: { uVox: { value: 1 / 16 }, uHL: { value: hl }, uAlpha: { value: alpha },
-              uLaub: { value: new THREE.Vector4(...laub) }, ...GEMEINSAM } });
+              uLaub: { value: new THREE.Vector4(...laub) }, uBoden: { value: new THREE.Vector4(0, 0, 0, 0) }, ...GEMEINSAM } });
 const MAT = { voxel: voxMat(), glas: voxMat(0, 0.4), voxelHL: voxMat(1), glasHL: voxMat(1, 0.4) };
 
 // ---------------------------------------------------------------- Picking über die GPU, nur Läden
@@ -1768,12 +1855,23 @@ function kamera(now, dt) {
 // den Browser ab; vorher hing der Ladebildschirm 240–300 ms am Stück (Punkte und Prozent standen still). pause() und der
 // Lader mit Draco kommen seit Livegang D aus laden.js (für alle Seiten gleich).
 const loader = glbLader();
-let meta, gltf;
+let meta, gltf, winterGltf = null;
 await SEITE.direkt;                                         // direkt auf eine Unterseite: die zuerst laden lassen
+// Im Winter dazu die weiche gebackene Schneedecke samt Weihnachtsbaum, Deko und Lichtern (winter_weich.glb, 1,2 MB,
+// Runde 110); fehlt die Datei, bleibt die Gasse ohne Schnee und Deko
+const WINTERNAME = 'winter_weich';
+const winterLaden = JZ.winter ? loader.loadAsync(BASE + WINTERNAME + '.glb')
+  .catch(e => { console.warn('Winter-Teile fehlen:', e); return null; }) : null;
+// Runde 110: Birnen für ihren Lichthof und was im Winter fehlt (winter_deko.json, aus dem Export)
+const winterInfo = JZ.winter ? fetch(BASE + 'winter_deko.json').then(r => r.ok ? r.json() : null).catch(() => null)
+  : null;
+// Runde 115: Fenster und Lampen für die Nacht (3d/web/nacht.py, 13 KB), nur im Winter
+const nachtInfo = JZ.winter ? fetch(BASE + 'nacht.json').then(r => r.ok ? r.json() : null).catch(() => null) : null;
 try {
-  [meta, gltf] = await Promise.all([
+  [meta, gltf, winterGltf] = await Promise.all([
     fetch(BASE + NAME + '.json').then(r => { if (!r.ok) throw new Error(`${r.status} ${r.url}`); return r.json(); }),
     loader.loadAsync(BASE + NAME + '.glb', e => { if (e.lengthComputable) LADEN.fortschritt(0.9 * e.loaded / e.total); }),
+    winterLaden,
   ]);
 } catch (e) {                                               // Gasse lädt nicht: Standbild mit „3D neu laden“
   console.warn(e);
@@ -1787,6 +1885,102 @@ scene.background = new THREE.Color(meta.hintergrund);
 NEBELFARBE.value.set(meta.hintergrund);
 NEBEL.value.set(...(meta.nebel || [12, -12, 30, 90]));
 scene.add(gltf.scene);
+
+// ---------------------------------------------------------------- Winter (Runden 109–117, js/winter.js)
+// Himmel als Kuppel um die Blockmitte statt einfarbigem Hintergrund; der Nebel des Bodens endet in ihrer
+// Horizontfarbe. Alle Hilfsbilder (Picking, Sonne, Verdeckung) setzen scene.background kurz auf null und danach
+// zurück: Das blendet hier die Kuppel aus und wieder ein, so zählt sie nirgends mit.
+const MITTE = new V3(12, 0, -11);                           // Mitte des Gleisrings (Blender 192/176)
+let KUPPEL = null, SCHNEESCHICHT = null, FLOCKEN = null, LICHTHOF = null, DUNSTRAND = null, schneeT0 = null;
+// Runde 115: Nacht (nur im Winter): Farben für Tag und Nacht, zwischen denen jahreszeitSchritt blendet
+let LAMPENHOF = null, FENSTERLICHT = null, NACHTLICHT = null;
+const NF = { tag: new THREE.Color(), nacht: new THREE.Color(), dunstTag: new THREE.Color(DUNST),
+             dunstNacht: new THREE.Color(JZNACHT.dunst), flockeTag: new THREE.Color('#ffffff'),
+             flockeNacht: new THREE.Color(JZNACHT.flocken), hinter: new THREE.Color() };
+if (JZ.winter) {
+  // Runde 113: Schneewetter, Himmel grauer (winterFarben), dazu Schleier im Shader (uDunst) und zum Bildrand
+  const f = winterFarben(THREE), fn = nachtHimmel(THREE);
+  KUPPEL = himmel(THREE, MITTE, f, fn);
+  scene.add(KUPPEL);
+  const hinter = NF.hinter.set(f.horizont);
+  NF.tag.set(f.horizont);
+  NF.nacht.set(fn.horizont);
+  Object.defineProperty(scene, 'background', { configurable: true,
+    get: () => (KUPPEL.visible ? hinter : null),
+    set: v => { KUPPEL.visible = !!v; if (FLOCKEN) FLOCKEN.pts.visible = !!v;           // Flocken ebenso,
+                if (LICHTHOF) LICHTHOF.pts.visible = !!v;                                // Lichthof (Runde 110),
+                if (DUNSTRAND) DUNSTRAND.m.visible = !!v;                                 // Schleier (Runde 113),
+                if (LAMPENHOF) LAMPENHOF.pts.visible = !!v;                               // Nacht (Runde 115)
+                if (FENSTERLICHT) FENSTERLICHT.netze.forEach(m => { m.visible = !!v; }); } });
+  NEBELFARBE.value.set(f.horizont);
+  JAHR.uDunst.value.set(JZNEBEL.hinten, JZNEBEL.grund, 100, 0);
+  JAHR.uDunstFarbe.value.set(DUNST);
+  DUNSTRAND = dunstRand(THREE, JZNEBEL.rand);
+  scene.add(DUNSTRAND.m);
+}
+if (JZ.winter) {
+  const kirsch = gltf.scene.getObjectByName('Dachterrasse_Kirschbaum');   // im Winter steht dort die Tanne
+  if (kirsch) kirsch.visible = false;
+  if (winterGltf) {
+    gltf.scene.updateMatrixWorld(true);
+    winterGltf.scene.updateMatrixWorld(true);
+    // an die Teile hängen, mit denen sie sich aufbauen: Tanne am Haus der Dachterrasse, Lichter an Grün und Krone
+    const ziel = { Winter_Weihnachtsbaum: kirsch && kirsch.parent, Winter_Geschenke: kirsch && kirsch.parent,
+                   Winter_Baumlichter: gltf.scene.getObjectByName('Gruen'),
+                   Winter_Kronenlichter: gltf.scene.getObjectByName('Baum_Krone'),
+                   Winter_Stammlichter: gltf.scene.getObjectByName('Baum_Stamm') };   // Runde 114
+    for (const [name, eltern] of Object.entries(ziel)) {
+      const o = winterGltf.scene.getObjectByName(name);
+      if (o) (eltern || gltf.scene).attach(o);
+    }
+    // Runde 112: Schneemänner und Deko bauen sich mit ihrem Haus auf (Schneemänner mit dem Bahnhof)
+    // Runde 113: mehr Deko hinten; die genaueren Namen vor „Girlande“ (gesucht wird der erste passende Anfang)
+    const haus = { Kranz_HireMe: 'Eckhaus', Kranz_Spielhalle: 'Spielhalle', Kranz_Elektronik: 'Elektronikladen',
+                   Kranz_Projects: 'Uhrmacher', Girlande_Riesenrad: 'Elektronikladen', Girlande_Dachgarten: 'Kiosk',
+                   Girlande_Balkon: 'Nordost',
+                   Lichterboegen: 'Turm', Girlande: kirsch && kirsch.parent && kirsch.parent.name, Schneemann: 'Bahnhof' };
+    const deko = [];                                        // Knoten unter „Winter“ (nicht deren Netze)
+    // Runde 114: Dachlichter, Eiszapfen, Fensterdeko, Schleifen, Stern und neue Kränze tragen ihr Haus im Namen
+    // (Winter_<Art>_<Haus>, z. B. Winter_Eiszapfen_Nordost, Winter_Schleifen_Strassenleben)
+    const DEKO_NAME = /^Winter_(Schneemann_\d+|Kranz_[A-Za-z]+|Lichterboegen|Girlande(_[A-Za-z]+)?|(Dachlichter|Eiszapfen|Fensterdeko|Schleifen|Stern)_[A-Za-z]+)$/;
+    winterGltf.scene.traverse(o => { if (DEKO_NAME.test(o.name) && !deko.includes(o.parent)) deko.push(o); });
+    for (const o of deko) {
+      const k = Object.keys(haus).find(k => o.name.startsWith('Winter_' + k));
+      const ziel = k ? haus[k] : o.name.split('_').pop();
+      (gltf.scene.getObjectByName(ziel) || gltf.scene).attach(o);
+    }
+    // Runde 112: was im Winter fehlt (fallende Blüten am Bahnhof, winter_deko.json 'verstecken', Kästen in
+    // Blender-Voxeln): Ecken darin auf einen Punkt legen, so verschwinden die Würfel
+    const weg = ((await winterInfo) || {}).verstecken || {};
+    for (const [name, kaesten] of Object.entries(weg)) {
+      const ob = gltf.scene.getObjectByName(name);
+      if (!ob || !kaesten.length) continue;
+      ob.updateMatrixWorld(true);
+      ob.traverse(m => {
+        if (!m.isMesh) return;
+        const p = m.geometry.attributes.position, w = new THREE.Vector3(), punkt = {};
+        for (let i = 0; i < p.count; i++) {
+          w.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld);
+          const x = w.x * 16, y = -w.z * 16, z = w.y * 16;
+          const k = kaesten.findIndex(b => x > b[0] - 0.05 && x < b[3] + 0.05 && y > b[1] - 0.05 && y < b[4] + 0.05 &&
+                                           z > b[2] - 0.05 && z < b[5] + 0.05);
+          if (k < 0) continue;
+          if (!punkt[k]) punkt[k] = [p.getX(i), p.getY(i), p.getZ(i)];
+          p.setXYZ(i, ...punkt[k]);
+        }
+        p.needsUpdate = true;
+      });
+    }
+    // Runde 110: weiche Decke samt Schneelandschaft drumherum (Schnee_Land)
+    const s = ['Schnee_Weich', 'Schnee_Land'].map(n => winterGltf.scene.getObjectByName(n)).filter(Boolean);
+    if (s.length) {                                         // erst am Ende des Aufbaus (legt sich, siehe Schleife)
+      SCHNEESCHICHT = new THREE.Group();
+      s.forEach(o => SCHNEESCHICHT.attach(o));
+      SCHNEESCHICHT.visible = false;
+      scene.add(SCHNEESCHICHT);
+    }
+  }
+}
 
 window.__dbg = { scene, gltf, camera, renderer, meta, NEBEL, FLACH, punktUnter, sollZiel, ist, soll,   // nur zum Testen
   schritt: (n = 40) => {
@@ -1828,6 +2022,15 @@ const knoten = o => { for (; o; o = o.parent) { const a = assoc.get(o); if (a &&
 // Material sortiert: Mit dem gemeinsamen zeichnete der Boden in anderer Reihenfolge, an den Kanten zum Gleis änderten
 // sich einzelne Pixel (Livegang D, Vergleich Bit für Bit).
 const bodenMat = voxMat();
+// Im Winter wird der Boden um den Block hinter der gebackenen Schneedecke (die bis an den Rand des Rings reicht)
+// schneeweiß; das Licht bleibt das gebackene, im Verhältnis zur Helligkeit der Grundfarbe (Runde 109/110)
+if (JZ.winter) {
+  const alt = new THREE.Color(meta.hintergrund), neu = new THREE.Color(JZFARBEN.winter.boden);
+  bodenMat.uniforms.uBoden.value.set(neu.r, neu.g, neu.b, 0.2126 * alt.r + 0.7152 * alt.g + 0.0722 * alt.b);
+}
+// Im Winter: Ebene 3 = alles Feste für die Draufsicht (oberste Fläche je Säule: dort enden die Flocken). Runde 117: der
+// Shader-Schnee (Merkmal 'schnee' je Ecke, Figurensäulen, zweite Draufsicht ohne Kronen) ist raus.
+const FAEHRT = /^(Riesenrad_Rad|Riesenrad_Gondel_|Zug_|Elektronik_Saugroboter)/;
 gltf.scene.traverse(o => {
   if (!o.isMesh) return;
   const m = o.material.name, laub = (meta.laubraster || {})[(knoten(o) || o).name];
@@ -1838,6 +2041,7 @@ gltf.scene.traverse(o => {
       new THREE.BufferAttribute(new Uint8Array(c.count * 3).fill(128), 3, true));
     o.material = m === 'web_glas' ? MAT.glas : laub ? voxMat(0, 1, laub) : /^Boden/.test(o.name) ? bodenMat : MAT.voxel;
     if (m === 'web_glas') o.renderOrder = 1;
+    if (JZ.winter && !FAEHRT.test((knoten(o) || o).name)) o.layers.enable(3);
   } else if (m.startsWith('web_bb_')) {
     const map = o.material.map;
     if (map) { map.magFilter = THREE.NearestFilter; map.minFilter = THREE.LinearFilter; }
@@ -2143,6 +2347,35 @@ const SONNENKAMERA = (() => {
   return { rt, fest, cam, werfer, klar: new THREE.Color() };
 })();
 performance.mark('gasse:sonne');
+// Winter (Runde 109): gebackene Schneeschicht wie die übrigen Teile einrichten, dann die Draufsicht (oberste Fläche
+// je Säule) einmal zeichnen und die Flocken anlegen (nicht bei „Bewegung reduzieren“)
+if (SCHNEESCHICHT) SCHNEESCHICHT.traverse(o => {
+  if (!o.isMesh) return;
+  const c = o.geometry.attributes.color;
+  if (c) o.geometry.setAttribute('farbe', c);
+  o.geometry.setAttribute('farbe2', new THREE.BufferAttribute(new Uint8Array(o.geometry.attributes.position.count * 3)
+    .fill(128), 3, true));
+  o.material = MAT.voxel;
+  o.layers.enable(3);
+  o.onBeforeRender = () => {                                // beim Picking: kein Laden
+    if (scene.overrideMaterial !== pickMat) return;
+    pickMat.uniforms.uId.value.setRGB(0, 0, 0);
+    pickMat.uniformsNeedUpdate = true;
+  };
+});
+if (JZ.winter) {
+  const G = matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
+  const k = draufsicht(THREE, renderer, scene, MITTE, 32, G);   // nur noch für die Flocken (Runde 117)
+  // Runde 113: über das ganze Bild, zwei Schichten; „Bewegung reduzieren“: weniger und langsamer (vorher keine)
+  FLOCKEN = schneefall(THREE, { karte: k, handy: matchMedia('(pointer: coarse)').matches, ruhig: RUHIG });
+  scene.add(FLOCKEN.pts);
+  // Runde 110: Lichthof der Birnen
+  const lichter = winterGltf && ((await winterInfo) || {}).lichter;
+  if (lichter && lichter.length) {
+    LICHTHOF = lichthof(THREE, lichter);
+    scene.add(LICHTHOF.pts);
+  }
+}
 await pause();
 function sonnenSchatten() {
   if (RUHIG && SONNENSCHATTEN.uSonneAn.value) return;       // „Bewegung reduzieren“: alles steht, einmal reicht
@@ -2506,8 +2739,12 @@ function bauEinheiten() {
   const sammle = (o, oben) => {                             // Einheit = Teil, das nicht breiter als 20 m ist
     const s = new THREE.Box3().setFromObject(o).getSize(new V3());
     if (s.y < 0.2) return;                                  // Boden, Straßen, Gleise, Fundament: stehen schon
+    // Runde 114: hängt an einem breiten Teil nur Winterdeko (Lichter an Krone und Grün, Schleifen am Straßenleben),
+    // bleibt es eine breite Einheit samt Deko (wächst mit dem Schnitt); vorher wurden nur die Kinder gesammelt und die
+    // Krone stand im Winter schon, während der Stamm noch wuchs (Florian)
+    const nurWinter = o.children.length && o.children.every(c => /^Winter_/.test(c.name));
     if (Math.max(s.x, s.z) <= 20) einheiten.push(neu(o, oben));
-    else if (o.children.length) o.children.forEach(c => sammle(c, oben));   // Bahnhof, Schilder, Fahrzeuge
+    else if (o.children.length && !nurWinter) o.children.forEach(c => sammle(c, oben));   // Bahnhof, Schilder, Fahrzeuge
     else einheiten.push(Object.assign(neu(o, oben), { breit: true }));
   };
   gltf.scene.children.forEach(o => sammle(o, o.name));
@@ -2585,6 +2822,109 @@ function aufbauSchritt(now) {
 }
 // Einheiten und Schnitt-Materialien schon vor dem ersten Bild, damit renderer.compile auch deren Shader übersetzt
 let vorbereitet = RUHIG ? null : bauEinheiten();
+// Runde 113 (Florian: der Schnee soll schon daliegen, wenn sich die Gasse aufbaut): die weiche Decke aufteilen. Was auf
+// einem Haus liegt (Grundriss + 0,3 m, über seinem Fuß), hängt am Haus und ploppt mit ihm hoch; was auf breiten Teilen
+// liegt (Baum, Grün …), wächst mit deren Schnitt Lage für Lage; der Rest (Boden, Gehwege, Gleisbett, Landschaft) liegt
+// von Anfang an. Vorher erschien die ganze Decke erst nach dem Aufbau.
+let schneeVerteilt = false;
+function schneeVerteilen(einheiten) {
+  if (!SCHNEESCHICHT || !einheiten) return;
+  const netze = [];
+  SCHNEESCHICHT.traverse(o => { if (o.isMesh && o.name !== 'Schnee_Land' && o.geometry.index) netze.push(o); });
+  // nicht an Bewegtes (Florian: die Schneekante vom Bahnsteig fuhr mit dem Zug weg, der am Anfang am Bahnhof steht)
+  const bewegt = o => { let ja = false; o.traverse(c => { ja ||= BEWEGT.test(c.name); }); return ja; };
+  const haeuser = einheiten.filter(u => !u.gruppe && !bewegt(u.o)).map(u => ({ u, b: u.b,
+    v: (u.b.max.x - u.b.min.x) * (u.b.max.y - u.b.min.y) * (u.b.max.z - u.b.min.z) }));
+  const breite = einheiten.filter(u => u.gruppe), R = 0.3, w = new V3(), p = new V3();
+  // Raster (2 m) mit den Häusern je Zelle, sonst prüft jedes der 260 000 Dreiecke alle Häuser (gut 70 ms am Stück)
+  const Z = 2, zelle = new Map(), schl = (i, j) => i * 100003 + j;
+  for (const h of haeuser) {
+    for (let i = Math.floor((h.b.min.x - R) / Z); i <= Math.floor((h.b.max.x + R) / Z); i++)
+      for (let j = Math.floor((h.b.min.z - R) / Z); j <= Math.floor((h.b.max.z + R) / Z); j++) {
+        const k = schl(i, j);
+        if (!zelle.has(k)) zelle.set(k, []);
+        zelle.get(k).push(h);
+      }
+  }
+  const leer = [];
+  for (const m of netze) {
+    m.updateMatrixWorld(true);
+    const g = m.geometry, P = g.attributes.position, I = g.index.array, ziele = new Map();
+    const eins = m.matrixWorld.equals(new THREE.Matrix4());
+    for (let t = 0; t < I.length; t += 3) {
+      p.fromBufferAttribute(P, I[t]).add(w.fromBufferAttribute(P, I[t + 1])).add(w.fromBufferAttribute(P, I[t + 2]))
+        .divideScalar(3);
+      if (!eins) p.applyMatrix4(m.matrixWorld);
+      let ziel = null, vol = Infinity;
+      for (const { u, b, v } of zelle.get(schl(Math.floor(p.x / Z), Math.floor(p.z / Z))) || leer) {
+        if (v >= vol || p.x < b.min.x - R || p.x > b.max.x + R || p.z < b.min.z - R || p.z > b.max.z + R ||
+            p.y < b.min.y + 0.15 || p.y > b.max.y + 0.6) continue;
+        vol = v; ziel = u;
+      }
+      if (!ziel && p.y > 0.45) ziel = breite.find(({ b }) => p.x > b.min.x - R && p.x < b.max.x + R &&
+        p.z > b.min.z - R && p.z < b.max.z + R && p.y > b.min.y && p.y < b.max.y + 0.6)?.gruppe || null;
+      const k = ziel || 'boden';
+      let l = ziele.get(k);
+      if (!l) ziele.set(k, l = []);
+      l.push(I[t], I[t + 1], I[t + 2]);
+    }
+    const teil = (liste, mat) => {
+      const geo = new THREE.BufferGeometry();
+      for (const [n, a] of Object.entries(g.attributes)) geo.setAttribute(n, a);   // Ecken gemeinsam
+      geo.setIndex(liste);
+      geo.boundingSphere = g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere);
+      const n = new THREE.Mesh(geo, mat);
+      n.name = m.name;
+      m.matrixWorld.decompose(n.position, n.quaternion, n.scale);
+      n.layers.mask = m.layers.mask;
+      n.onBeforeRender = m.onBeforeRender;
+      return n;
+    };
+    const schnitte = new Map();
+    for (const [k, liste] of ziele) {
+      if (k === 'boden') continue;
+      if (k.schnitt) {                                     // breite Gruppe: eigenes Material mit ihrem Schnitt
+        let mat = schnitte.get(k);
+        if (!mat) {
+          mat = m.material.clone();
+          mat.defines = { ...mat.defines, SCHNITT: '' };
+          Object.assign(mat.uniforms, GEMEINSAM, { uSchnitt: k.schnitt });
+          schnitte.set(k, mat);
+        }
+        SCHNEESCHICHT.attach(teil(liste, mat));
+      } else k.o.attach(teil(liste, m.material));          // Haus: ploppt mit ihm
+    }
+    g.setIndex(ziele.get('boden') || []);
+  }
+  SCHNEESCHICHT.visible = true;
+  schneeVerteilt = true;
+}
+if (JZ.winter) schneeVerteilen(vorbereitet);             // gut 35 ms am Rechner (gasse:sonne → gasse:vorbereitet)
+// Runde 115: Nacht. Fensterlicht hängt an seinem Haus bzw. seiner Gondel (erst nach bauEinheiten, sonst zählten die
+// Netze als Kinder mit), Lichthof der Laternen und Lampen ruhig (ohne Glimmen), größer als bei den Birnen
+if (JZ.winter) {
+  const info = await nachtInfo;
+  if (info) {
+    gltf.scene.updateMatrixWorld(true);
+    FENSTERLICHT = fensterLicht(THREE, info, gltf.scene);
+    if (info.lampen && info.lampen.length) {
+      // Runde 117: Laternen gehen nacheinander an (NACHT.laternen: Bereich im Stand der Lichter)
+      LAMPENHOF = lichthof(THREE, info.lampen, { groesse: 0.9, staerke: 0.34, farben: LAMPEN, ruhig: true,
+                                                 folge: JZNACHT.laternen });
+      scene.add(LAMPENHOF.pts);
+    }
+  }
+}
+// Runde 116: gebackenes Nachtlicht (Laternen, Fenster, Birnen), je GLB eine kleine Datei; ohne sie bleibt es bei der
+// Tönung. Runde 117: erst laden, wenn es Nacht wird (jahreszeitSchritt), tagsüber spart das gut 1,6 MB
+let nlBereit = false;
+function nachtlichtHolen() {
+  if (NACHTLICHT || !JZ.winter) return;
+  NACHTLICHT = Promise.all([nachtlichtLaden(THREE, gltf, BASE + NAME, scene),
+                            nachtlichtLaden(THREE, winterGltf, BASE + WINTERNAME, scene)])
+    .catch(e => { console.warn('Nachtlicht:', e); return null; })
+    .then(s => { nlBereit = true; return s; });
+}
 let auftakt = true, anT0 = null;                            // anT0: ab da gehen die Lichter an (ms)
 function starteAuftakt() {
   performance.mark('gasse:auftakt');
@@ -2636,6 +2976,88 @@ if (!SCHMAL.matches && matchMedia('(pointer: fine)').matches && !SEITE.direktEin
 await LADEN.bereit();
 performance.mark('gasse:bereit');
 
+// Winter (Runde 109): Flocken fallen immer (Welt), die gebackene Schneedecke wächst nach dem Aufbau in 1,6 s von unten
+// aus den Flächen heraus. „Bewegung reduzieren“: sofort da.
+function jahreszeitSchritt(now) {
+  if (!JZ.winter) return;
+  if (FLOCKEN) FLOCKEN.schritt(now / 1000 % 3600, camera, renderer);
+  if (DUNSTRAND) {                                          // Runde 113: Schneewetter, auch beim Aufbau
+    DUNSTRAND.schritt(renderer);
+    JAHR.uDunst.value.z = camera.position.distanceTo(ist.ziel);
+  }
+  if (nachtZiel === 1) nachtlichtHolen();                   // Runde 117: erst laden, wenn es Nacht wird (auch beim Aufbau)
+  const dt = nachtVorher === null ? 0 : Math.min(0.1, (now - nachtVorher) / 1000);
+  nachtVorher = now;
+  if (auftakt || aufbau) {
+    if (LICHTHOF) LICHTHOF.schritt(0, 0, camera, renderer);
+    if (LAMPENHOF) LAMPENHOF.schritt(0, 0, camera, renderer, 0);
+    return;
+  }
+  if (schneeT0 === null) schneeT0 = now;
+  const s = RUHIG ? 1 : clamp((now - schneeT0) / 1600, 0, 1), k = s * s * (3 - 2 * s);
+  // Runde 115: Nacht erst nach dem Aufbau (Florian: Aufbau im Taglicht, dann in die Nacht), weich in NACHT.dauer s
+  nachtK = RUHIG ? nachtZiel : clamp(nachtK + Math.sign(nachtZiel - nachtK) * dt / JZNACHT.dauer, 0, 1);
+  const n = nachtK * nachtK * (3 - 2 * nachtK);
+  nachtSetzen(n);
+  // Runde 117 (Florian: die Lichter nacheinander angehen lassen, dass es echt wirkt): Stand lichtP läuft ab halber
+  // Dämmerung in NACHT.licht s auf 1 (Laternen zuerst, dann die Fenster je nach Zufall), zum Tag in NACHT.lichtAus s
+  // zurück (zuletzt Angegangenes zuerst aus). Das gebackene Licht auf den Fassaden (nlK) wächst mit, sobald seine Datei
+  // da ist, höchstens um 1 je Sekunde (kommt sie später, blendet es trotzdem weich ein).
+  const lz = nachtZiel === 1 && nachtK > 0.5 ? 1 : 0;
+  lichtP = RUHIG ? lz : clamp(lichtP + Math.sign(lz - lichtP) * dt / (lz > lichtP ? JZNACHT.licht : JZNACHT.lichtAus), 0, 1);
+  const w = clamp((lichtP - 0.05) / 0.95, 0, 1), nlZiel = nlBereit ? w * w * (3 - 2 * w) : 0;
+  nlK = RUHIG ? nlZiel : nlK + clamp(nlZiel - nlK, -dt, dt);
+  JAHR.uNachtL.value = nlK;
+  if (FENSTERLICHT) FENSTERLICHT.schritt(n, lichtP);
+  if (LICHTHOF) {
+    LICHTHOF.mat.uniforms.uStaerke.value = 0.32 * (1 + (JZNACHT.hof - 1) * n);
+    LICHTHOF.schritt(RUHIG ? 0 : now / 1000 % 3600, k, camera, renderer);
+  }
+  if (LAMPENHOF) LAMPENHOF.schritt(0, k * n, camera, renderer, lichtP);
+  if (SCHNEESCHICHT && !schneeVerteilt) { SCHNEESCHICHT.visible = true; SCHNEESCHICHT.position.y = -0.2 * (1 - k); }
+}
+// Runde 115: Nacht (nur im Winter). nachtZiel 0/1 aus Wahl bzw. Uhr, nachtK läuft hin; nachtSetzen(n) stellt alles auf
+// den Stand n (0 Tag, 1 Nacht): Tönung im Shader, Kuppel und Sterne, Nebel- und Hintergrundfarbe, Schleier, Flocken.
+// Ohne gemerkte Wahl prüft die Uhr jede Minute (wer über den Sonnenuntergang bleibt, bekommt die Nacht).
+let nachtZiel = JZ.winter && nachtStart() ? 1 : 0, nachtK = 0, nachtVorher = null, nachtStand = -1;
+let lichtP = 0, nlK = 0;                                    // Runde 117: Lichter nacheinander, gebackenes Nachtlicht
+function nachtSetzen(n) {
+  if (n === nachtStand) return;
+  nachtStand = n;
+  JAHR.uNacht.value = n;
+  if (KUPPEL) { KUPPEL.material.uniforms.uNacht.value = n; KUPPEL.material.uniforms.uSterne.value = n * 0.7; }
+  NF.hinter.lerpColors(NF.tag, NF.nacht, n);
+  NEBELFARBE.value.copy(NF.hinter);
+  JAHR.uDunstFarbe.value.lerpColors(NF.dunstTag, NF.dunstNacht, n);
+  if (DUNSTRAND) DUNSTRAND.m.material.uniforms.uFarbe.value.copy(JAHR.uDunstFarbe.value);
+  if (FLOCKEN) FLOCKEN.mats.forEach(([m]) => m.uniforms.uFarbe.value.lerpColors(NF.flockeTag, NF.flockeNacht, n));
+  document.documentElement.classList.toggle('nacht-an', n > 0.5);   // Schrift unten am Handy hell
+}
+const KNOPF_NACHT = $('nacht');
+function nachtKnopf() {
+  KNOPF_NACHT.classList.toggle('nacht', nachtZiel === 1);
+  KNOPF_NACHT.setAttribute('aria-pressed', String(nachtZiel === 1));
+}
+if (JZ.winter && !NUR_BILD) {
+  KNOPF_NACHT.hidden = false;
+  document.documentElement.style.setProperty('--sprachbreite', $('sprachwahl').offsetWidth + 'px');
+  nachtKnopf();
+  KNOPF_NACHT.onclick = () => {
+    nachtZiel = 1 - nachtZiel;
+    nachtMerken(nachtZiel === 1);
+    nachtKnopf();
+  };
+  setInterval(() => {
+    if (nachtGemerkt()) return;
+    const z = nachtNachUhr() ? 1 : 0;
+    if (z !== nachtZiel) { nachtZiel = z; nachtKnopf(); }
+  }, 60000);
+}
+Object.assign(window.__dbg, { JZ, JAHR, KUPPEL, FLOCKEN, SCHNEESCHICHT, LICHTHOF, DUNSTRAND, jahreszeitSchritt,
+  LAMPENHOF, FENSTERLICHT, nachtlicht: () => NACHTLICHT,
+  nacht: z => { if (z !== undefined) { nachtZiel = z ? 1 : 0; nachtKnopf(); }   // nur zum Testen (wird nicht gemerkt)
+                return { ziel: nachtZiel, k: nachtK, licht: lichtP, nachtlicht: nlK }; } });
+
 // ---------------------------------------------------------------- Schleife
 let letzterPick = 0, vorher = performance.now();
 renderer.setAnimationLoop(async now => {
@@ -2650,6 +3072,7 @@ renderer.setAnimationLoop(async now => {
   aufbauSchritt(now);
   ZEIT.value = now / 1000 % 3600;
   if (anT0 !== null && (AN.value = (now - anT0) / 1000) > 3) { AN.value = 1e4; anT0 = null; }
+  jahreszeitSchritt(now);
   sonnenSchatten();
   renderer.render(scene, camera);
   zeichneMarker();
@@ -2661,13 +3084,18 @@ renderer.setAnimationLoop(async now => {
     if (r !== undefined && modus === 'uebersicht') setHover(r);
   }
 });
-addEventListener('resize', () => {
+const anpassen = () => {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   setzePlatz(!!raum);
   setFov(ist.hfov);
   pruefeMehr();
-});
+};
+addEventListener('resize', anpassen);
+// Runde 113 (Florian: beim ersten Laden füllte die Szene die Seite nicht): der Listener kommt erst nach dem Laden; hat
+// sich das Fenster währenddessen geändert (maximiert, Tab im Hintergrund, Zoom), fehlte das Ereignis. Einmal nachziehen.
+const groesse = renderer.getSize(new THREE.Vector2());
+if (groesse.x !== innerWidth || groesse.y !== innerHeight) anpassen();
 </script>
 </body>
 </html>
