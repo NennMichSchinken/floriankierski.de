@@ -35,7 +35,7 @@
      Runde 86: Farbfächer auf einem Druckbogen (fächert sich herangeholt weit auf, glatt) und Server-Rack (Lämpchen
      laufen einmal an und gehen wieder aus, Stromkabel liegt ausgesteckt daneben).
      Runde 87: Whiteboard (Entwurf eines Verwaltungssystems zeichnet sich Strich für Strich, eine Notiz wandert nach
-     „Done“) und Poster der Tools (Bilder aus ihren Seiten, Klick öffnet HamMeter bzw. WispUI, im Timer rieselt Sand).
+     „Done“) und Poster der Tools (Bilder aus ihren Seiten, Klick öffnet HamMeter bzw. WispUI; seit Runde 108 TS6Hambot statt des Timers, dort wachsen Balken).
      Runde 88: Lebenslauf als PDF (EN/DE je nach Sprache, öffnet in neuem Tab) als Pille oben, im Kopf und an Station 9
      (Florian: soll sofort zu sehen sein), dazu eine Zeile bei HIRE ME in der Gasse; Vorlage und Skript in lebenslauf/
      (außerhalb von prototypes/). Station 2: Ausbildung auf zwei Jahre verkürzt, Station 7: Tools seit 2026.
@@ -508,26 +508,27 @@
 
 <article class="karte" id="k-tools" aria-labelledby="h-tools"><div class="karte-innen">
   <p class="stueck"><i>7</i>Poster<span class="jahr"><span lang="en">since 2026</span><span lang="de">seit 2026</span></span></p>
-  <h2 id="h-tools"><span lang="en">My tools for games</span><span lang="de">Meine Tools für Spiele</span></h2>
-  <div class="kurz"><div><p><span lang="en">In my free time I build add-ons for games, like HamMeter and WispUI. The concept is
+  <h2 id="h-tools"><span lang="en">My own tools</span><span lang="de">Meine eigenen Tools</span></h2>
+  <div class="kurz"><div><p><span lang="en">In my free time I build my own tools: add-ons for games like HamMeter and WispUI, and the TS6Hambot for TeamSpeak. The concept is
     mine, the code is written with AI.</span>
-    <span lang="de">In meiner Freizeit baue ich Add-ons für Spiele, etwa HamMeter und WispUI. Das Konzept kommt von mir, den
+    <span lang="de">In meiner Freizeit baue ich eigene Tools: Add-ons für Spiele wie HamMeter und WispUI und den TS6Hambot für TeamSpeak. Das Konzept kommt von mir, den
     Code schreibt KI.</span></p></div></div>
   <div class="mehr"><div>
-  <p><span lang="en">In my free time I build add-ons for games. The concept, the requirements and the project management
+  <p><span lang="en">In my free time I build my own tools. The concept, the requirements and the project management
     are mine, the code is written with AI (Claude Code), and I manage the versions with Git and GitHub.</span>
-    <span lang="de">In meiner Freizeit baue ich Add-ons für Spiele. Konzept, Anforderungen und Projektleitung kommen von
+    <span lang="de">In meiner Freizeit baue ich eigene Tools. Konzept, Anforderungen und Projektleitung kommen von
     mir, den Code schreibt KI (Claude Code), die Versionen verwalte ich mit Git und GitHub.</span></p>
   <ul class="punkte">
     <li><strong>HamMeter</strong> · <span lang="en">damage meter for FFXIV and Aion 2</span><span lang="de">Damage Meter für FFXIV und Aion 2</span></li>
     <li><strong>WispUI</strong> · <span lang="en">UI suite for FFXIV</span><span lang="de">UI-Suite für FFXIV</span></li>
-    <li><strong>LumenUI</strong> · <span lang="en">UI suite for World of Warcraft, no longer developed</span><span lang="de">UI-Suite für World of Warcraft, wird nicht weiterentwickelt</span></li>
-    <li><strong>Timer</strong> · <span lang="en">the hourglass, still in planning</span><span lang="de">die Sanduhr, noch in Planung</span></li>
+    <li><strong>TS6Hambot</strong> · <span lang="en">admin bot with a web dashboard for TeamSpeak 6</span><span lang="de">Admin-Bot mit Web-Dashboard für TeamSpeak 6</span></li>
   </ul>
   <div class="knoepfe">
     <a class="knopf voll klein" href="null-meter-reise.html" data-seite="null-meter">HamMeter
       <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
     <a class="knopf voll klein" href="wispui.html" data-seite="wispui">WispUI
+      <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+    <a class="knopf voll klein" href="projekte.html" data-seite="projekte" data-halt="ts6hambot">TS6Hambot
       <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
   </div>
   </div></div>
@@ -925,11 +926,12 @@ async function start() {
   // als Bild auf dem Modell, im Raum wie herangeholt (dieselbe Leinwand). Polaroid x 200,75–204,75, z 168,75–173,25,
   // Tafel x 228,5–241,5, z 162,5–183,5, beide bündig auf der Front (y 155 bzw. 105; aus dinge.pinnwand/staffelei).
   // Runde 87: die Fläche des Whiteboards (Front nach Westen bei x 251, y 133–153, z 170–181) und die drei Poster
-  // (Front bei y 155, z 183–194: Timer x 201–211, HamMeter 214–230, WispUI 234–250; aus dinge.whiteboard/poster).
+  // (Front bei y 155: TS6Hambot x 202–210 und z 184–193 statt des Timers seit Runde 108, HamMeter 214–230 und WispUI
+  // 234–250 bei z 183–194; aus dinge.whiteboard/poster).
   const PAPIER = { 'pinnwand.foto': { teil: 'Atelier_Pinnwand', x: 202.75, y: 154.97, z: 171, w: 4, h: 4.5 },
     staffelei: { teil: 'Atelier_Staffelei', x: 235, y: 104.97, z: 173, w: 13, h: 21 },
     whiteboard: { teil: 'Atelier_Whiteboard', x: 250.97, y: 143, z: 175.5, w: 20, h: 11, west: true },
-    'poster.timer': { teil: 'Atelier_Poster', x: 206, y: 154.97, z: 188.5, w: 10, h: 11 },
+    'poster.ts6': { teil: 'Atelier_Poster', x: 206, y: 154.97, z: 188.5, w: 8, h: 9 },
     'poster.meter': { teil: 'Atelier_Poster', x: 222, y: 154.97, z: 188.5, w: 16, h: 11 },
     'poster.ui': { teil: 'Atelier_Poster', x: 242, y: 154.97, z: 188.5, w: 16, h: 11 } };
   function leinwand(n, w, h) {                                // Leinwand in Voxeln des Modells, 16 Pixel je Voxel
@@ -947,7 +949,7 @@ async function start() {
     LEINWAND['pinnwand.foto'] = { tex };
     leinwand('staffelei', 52, 84);
     leinwand('whiteboard', 80, 44);
-    leinwand('poster.timer', 40, 44);
+    leinwand('poster.ts6', 32, 36);
     leinwand('poster.meter', 64, 44);
     leinwand('poster.ui', 64, 44);
   }
@@ -1196,13 +1198,13 @@ async function start() {
 
   // Poster der Tools (Runde 87, Florians Wahl): wie ein kleiner Kopf der Seite, Bild aus der Seite selbst (Abfahrt der
   // Reise, Elektronikladen der WispUI-Seite; aufgenommen im Browser, nur die 3D-Ansicht), Name im Stil der Seite und
-  // eine Zeile wie ihre Chips (alles Schrift aus dem Code). Der Timer ist noch eine Bleistiftskizze mit Stempel
-  // „in Planung“; herangeholt rieselt der Sand einmal durch, am HamMeter-Schild laufen die Lämpchen wie auf der Seite.
+  // eine Zeile wie ihre Chips (alles Schrift aus dem Code). Beim TS6Hambot (Runde 108, statt der Timer-Skizze)
+  // wachsen herangeholt die Balken, am HamMeter-Schild laufen die Lämpchen wie auf der Seite.
   // Ein Klick auf HamMeter oder WispUI öffnet die Seite (wie die Knöpfe der Karte).
   const POSTER_BILD = { meter: new Image(), ui: new Image() };
   POSTER_BILD.meter.src = 'bilder/atelier/poster/hammeter.webp';
   POSTER_BILD.ui.src = 'bilder/atelier/poster/wispui.webp';
-  const POSTER_SEITE = { 'poster.meter': 'null-meter', 'poster.ui': 'wispui' };
+  const POSTER_SEITE = { 'poster.meter': 'null-meter', 'poster.ui': 'wispui', 'poster.ts6': 'projekte' };   // Runde 108: TS6Hambot → Galerie
   const deutsch = () => root.lang === 'de';
   function chips(c, liste, x, y, rand, s) {                   // Chips wie .unter auf den Seiten
     c.font = `700 ${1.35 * s}px "Hanken Grotesk", system-ui, sans-serif`;
@@ -1269,78 +1271,46 @@ async function start() {
     chips(c, [deutsch() ? 'Dalamud-Plugin' : 'Dalamud plugin'], 3.6 * s, 24.6 * s, '#b4dcea', s);
     tex.needsUpdate = true;
   }
-  // Timer: Bleistiftskizze einer Sanduhr auf Rechenpapier, mit Klebeband an der Wand; k: wie viel Sand durch ist
-  const SAND = { t: 0, k: -1 };
-  function sanduhr(c, s) {                                    // Umriss der beiden Kolben (in Voxeln), Mitte x 20
-    c.beginPath();
-    c.moveTo(13.8 * s, 13.2 * s); c.bezierCurveTo(13.6 * s, 19.5 * s, 19 * s, 21.8 * s, 19.4 * s, 25 * s);
-    c.bezierCurveTo(19 * s, 28.2 * s, 13.6 * s, 30.5 * s, 13.8 * s, 36.8 * s); c.lineTo(26.2 * s, 36.8 * s);
-    c.bezierCurveTo(26.4 * s, 30.5 * s, 21 * s, 28.2 * s, 20.6 * s, 25 * s);
-    c.bezierCurveTo(21 * s, 21.8 * s, 26.4 * s, 19.5 * s, 26.2 * s, 13.2 * s); c.closePath();
-  }
-  function posterTimer(k = 0) {
-    const { c, cv, tex } = LEINWAND['poster.timer'], W = cv.width, H = cv.height, s = 16;
-    c.fillStyle = '#FFFDF7'; c.fillRect(0, 0, W, H);
-    c.strokeStyle = 'rgba(120, 160, 205, .22)'; c.lineWidth = 1;     // Rechenpapier
-    for (let x = s; x < W; x += s) { c.beginPath(); c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, H); c.stroke(); }
-    for (let y = s; y < H; y += s) { c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(W, y + 0.5); c.stroke(); }
-    c.fillStyle = '#4c4a5e'; c.font = `800 ${4.4 * s}px "Hanken Grotesk", system-ui, sans-serif`;
-    c.textBaseline = 'alphabetic'; c.textAlign = 'center'; c.fillText('Timer', 20 * s, 9.4 * s);
-    // Sand (gelber Stift): oben sinkt der Spiegel, unten wächst ein Hügel, dazwischen ein feiner Strahl
-    c.save(); sanduhr(c, s); c.clip();
-    const oben = 16.5 + 8.5 * Math.pow(k, 0.8), gipfel = 36.8 - 8.2 * Math.pow(k, 0.85), rand = gipfel + 2.2 * Math.min(1, k * 3);
-    c.beginPath();
-    if (k < 1) c.rect(13 * s, oben * s, 14 * s, (25.2 - oben) * s);
-    if (k > 0) {
-      c.moveTo(13 * s, 37 * s); c.lineTo(13 * s, rand * s);
-      c.quadraticCurveTo(20 * s, (2 * gipfel - rand) * s, 27 * s, rand * s); c.lineTo(27 * s, 37 * s); c.closePath();
-      if (k < 1) c.rect(19.85 * s, 25 * s, 0.3 * s, (gipfel - 25) * s);   // Strahl
-    }
-    c.clip();
-    c.fillStyle = 'rgba(242, 184, 75, .78)'; c.fillRect(0, 0, W, H);
-    c.strokeStyle = 'rgba(190, 130, 40, .45)'; c.lineWidth = 0.12 * s;  // Schraffur
-    for (let x = 4; x < 30; x += 0.9) { c.beginPath(); c.moveTo(x * s, 38 * s); c.lineTo((x + 6) * s, 13 * s); c.stroke(); }
-    c.restore();
-    c.lineCap = c.lineJoin = 'round';                         // Bleistift: zweimal leicht versetzt, Hilfslinien blass
-    c.strokeStyle = 'rgba(92, 90, 110, .22)'; c.lineWidth = 0.1 * s; c.setLineDash([0.6 * s, 0.5 * s]);
-    c.beginPath(); c.moveTo(20 * s, 11 * s); c.lineTo(20 * s, 39.2 * s); c.moveTo(11 * s, 25 * s); c.lineTo(29 * s, 25 * s); c.stroke();
-    c.setLineDash([]);
-    for (const [dx, dy, al] of [[0, 0, 0.85], [0.12, -0.08, 0.35]]) {
-      c.save(); c.translate(dx * s, dy * s);
-      c.strokeStyle = `rgba(80, 78, 98, ${al})`; c.lineWidth = 0.26 * s;
-      sanduhr(c, s); c.stroke();
-      c.beginPath(); c.roundRect(11 * s, 11.6 * s, 18 * s, 1.6 * s, 0.4 * s); c.roundRect(11 * s, 36.8 * s, 18 * s, 1.6 * s, 0.4 * s);
-      c.moveTo(12.2 * s, 13.2 * s); c.lineTo(12.2 * s, 36.8 * s); c.moveTo(27.8 * s, 13.2 * s); c.lineTo(27.8 * s, 36.8 * s); c.stroke();
-      c.restore();
-    }
-    c.save();                                                 // Stempel „in Planung“
-    c.translate(20 * s, 41.3 * s); c.rotate(-7 * Math.PI / 180);
-    c.font = `800 ${1.7 * s}px "Hanken Grotesk", system-ui, sans-serif`;
-    if ('letterSpacing' in c) c.letterSpacing = `${0.14 * s}px`;
-    const text = deutsch() ? 'IN PLANUNG' : 'IN PLANNING', w = c.measureText(text).width + 2 * s;
-    c.strokeStyle = 'rgba(236, 95, 75, .85)'; c.lineWidth = 0.28 * s;
-    c.beginPath(); c.roundRect(-w / 2, -1.5 * s, w, 3 * s, 0.6 * s); c.stroke();
-    c.fillStyle = 'rgba(236, 95, 75, .9)'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(text, 0.07 * s, 0.1 * s);
-    c.restore();
+  // TS6Hambot (Runde 108, statt der Timer-Skizze; der Timer ist verworfen): hochkant im selben Rahmen, dunkel wie sein
+  // Dashboard, Kicker, Name, darunter „Online heute“ als Balken wie im Dashboard (der letzte grün), unten Chips.
+  // Herangeholt wachsen die Balken einmal von unten hoch; k: wie weit (0 … 1).
+  const TS6 = { t: 0, k: -1 };
+  const TS6_BALKEN = [2, 2, 2, 2, 3, 3, 5, 5, 4, 3, 5, 7, 9, 10];       // Werte wie im Screenshot des Dashboards
+  function posterTs6(k = 1) {
+    const { c, cv, tex } = LEINWAND['poster.ts6'], W = cv.width, H = cv.height, s = 16;
+    c.fillStyle = '#17171b'; c.fillRect(0, 0, W, H);
+    kicker(c, 2.6 * s, 4.4 * s, '#6ee7c3', s);
+    c.font = `800 ${4.6 * s}px "Hanken Grotesk", system-ui, sans-serif`;
+    if ('letterSpacing' in c) c.letterSpacing = `${-0.1 * s}px`;
+    c.fillStyle = '#f4f4f6'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText('TS6Hambot', 2.3 * s, 10 * s);
     if ('letterSpacing' in c) c.letterSpacing = '0px';
-    for (const [x, dreh, farbe] of [[4, -0.5, 'rgba(127, 220, 197, .8)'], [36, 0.5, 'rgba(255, 211, 90, .8)']]) {
-      c.save(); c.translate(x * s, 1.4 * s); c.rotate(dreh);  // Klebeband an den oberen Ecken
-      c.fillStyle = farbe; c.fillRect(-3 * s, -0.8 * s, 6 * s, 1.6 * s);
-      c.restore();
-    }
+    const x0 = 2.6 * s, y0 = 12.6 * s, bw = 26.8 * s, bh = 13.4 * s;   // Karte „Online heute“
+    c.beginPath(); c.roundRect(x0, y0, bw, bh, 1.2 * s); c.fillStyle = '#202026'; c.fill();
+    c.lineWidth = 0.12 * s; c.strokeStyle = '#2e2e36'; c.stroke();
+    c.font = `700 ${1.4 * s}px "Hanken Grotesk", system-ui, sans-serif`; c.fillStyle = '#c9c9d1';
+    c.fillText(deutsch() ? 'Online heute' : 'Online today', x0 + 1.2 * s, y0 + 2.4 * s);
+    const n = TS6_BALKEN.length, rand = 1.2 * s, gap = 0.45 * s, w = (bw - 2 * rand - gap * (n - 1)) / n;
+    const boden = y0 + bh - 1.2 * s, hoch = bh - 5 * s;
+    TS6_BALKEN.forEach((v, i) => {
+      const spaet = i / n * 0.5;                              // von links nach rechts versetzt
+      const kk = Math.min(1, Math.max(0, (k - spaet) / 0.5)), h = hoch * v / 10 * kk * kk * (3 - 2 * kk);
+      if (h <= 0) return;
+      c.beginPath(); c.roundRect(x0 + rand + i * (w + gap), boden - h, w, h, [0.3 * s, 0.3 * s, 0, 0]);
+      c.fillStyle = i === n - 1 ? '#6ee7c3' : '#3a3a44'; c.fill();
+    });
+    chips(c, ['TeamSpeak 6', deutsch() ? 'Admin-Bot' : 'Admin bot'], 2.6 * s, 30.4 * s, '#6ee7c3', s);
     tex.needsUpdate = true;
   }
-  function posterAlle() { posterMeter(BIRNEN.phase); posterUi(); posterTimer(Math.max(0, SAND.k)); }
+  function posterAlle() { posterMeter(BIRNEN.phase); posterUi(); posterTs6(TS6.k < 0 ? 1 : TS6.k); }
   posterAlle();
   performance.mark('atelier:leinwand');
   for (const im of Object.values(POSTER_BILD)) im.addEventListener('load', posterAlle);
   document.fonts && document.fonts.ready.then(() => { posterAlle(); WB.gezeichnet = ''; whiteboard(WB.t || WB_T.ende); });
   window.__spracheNeu = posterAlle;                          // Chips und Stempel in der anderen Sprache
-  function sandStellen(dt, will) {                            // herangeholt: kurz warten, dann rieselt er in 3,2 s durch
-    SAND.t = will && !RUHIG ? SAND.t + dt : 0;
-    const k = glatt(clamp((SAND.t - 0.4) / 3.2, 0, 1));
-    if (Math.abs(k - SAND.k) > 0.002 || (k === 0 && SAND.k !== 0)) { SAND.k = k; posterTimer(k); }
+  function balkenStellen(dt, will) {                          // herangeholt: kurz warten, dann wachsen die Balken (2,4 s)
+    TS6.t = will && !RUHIG ? TS6.t + dt : 0;
+    const k = will && !RUHIG ? glatt(clamp((TS6.t - 0.4) / 2.4, 0, 1)) : 1;
+    if (Math.abs(k - TS6.k) > 0.002 || (k === 0 && TS6.k !== 0)) { TS6.k = k; posterTs6(k); }
   }
   function birnenStellen(dt, will) {                          // Lämpchen laufen (wie .birnen auf der Reise, 1,5 s)
     const phase = will && !RUHIG ? Math.floor(t / 0.5) % 3 : -1;
@@ -1852,7 +1822,7 @@ async function start() {
     gruppe.add(mesh);
     const zeichne = name === 'staffelei' ? (S, dt, will) => kalenderStellen(dt, will)
       : name === 'whiteboard' ? (S, dt, will) => whiteboardStellen(dt, will)
-      : name === 'poster.timer' ? (S, dt, will) => sandStellen(dt, will)
+      : name === 'poster.ts6' ? (S, dt, will) => balkenStellen(dt, will)
       : name === 'poster.meter' ? (S, dt, will) => birnenStellen(dt, will) : null;
     return { mesh, u, name, papier: true, immer: true, t: 0, an: 0, zeichne };
   }

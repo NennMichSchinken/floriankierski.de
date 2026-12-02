@@ -17,7 +17,9 @@
   });
   let da = null;
   function zeige() {
-    const jetzt = scrollY > innerHeight;
+    // nach einer Bildschirmhöhe; kurze Seiten (Galerie, Devlog am Rechner) schon nach der Hälfte ihres Scrollwegs
+    const weg = document.documentElement.scrollHeight - innerHeight;
+    const jetzt = weg > 80 && scrollY > Math.min(innerHeight, weg * 0.5);
     if (jetzt === da) return;
     da = jetzt;
     b.classList.toggle('da', jetzt);

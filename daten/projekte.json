@@ -1,0 +1,89 @@
+{
+  "_hinweis": "Texte der Galerie PROJECTS (projekte.html). Fakten nur aus den READMEs der Repos und aus Florians Angaben (TS6Hambot: auf eigenem Server mit dem Startskript, darüber verwaltet). Reihenfolge = Reihenfolge an der Wand; das erste ist das neueste und steht als Modell in der Mitte.",
+  "projekte": [
+    {
+      "id": "ts6hambot",
+      "name": "TS6Hambot",
+      "repo": "https://github.com/NennMichSchinken/TS6Hambot",
+      "seite": null,
+      "bild": "bb_proj_ts6",
+      "bilder": [
+        ["ts6hambot_overview.jpg", "Dashboard overview: who is online, online today, game servers", "Übersicht im Dashboard: wer online ist, online heute, Spieleserver"],
+        ["ts6hambot_groups.jpg", "Groups and what each group may do", "Gruppen und was jede Gruppe darf"],
+        ["ts6hambot_ranks.jpg", "Ranks by online time", "Ränge nach Online-Zeit"],
+        ["ts6hambot_game-servers.jpg", "Game servers: start, restart and stop", "Spieleserver: starten, neu starten, stoppen"],
+        ["ts6hambot_setup.jpg", "Setup in the browser", "Einrichtung im Browser"]
+      ],
+      "en": {
+        "unter": "Admin bot for TeamSpeak 6",
+        "kurz": "An admin bot with a web dashboard for a TeamSpeak 6 server: ranks, permissions, game servers, AFK mover and Twitch announcements, in English and German.",
+        "fakten": [["Language", "Python, no dependencies"], ["Runs on", "Docker Compose, Pterodactyl/Pelican or plain Python"], ["Status", "1.0.1, beta"]],
+        "gemacht": [
+          "Decided what the bot does and how the dashboard works: permissions in plain words like on Discord, a setup in five steps.",
+          "Designed the dashboard and tested the bot.",
+          "Put it on my own server with the start script and run it from there.",
+          "The code is written with AI (Claude Code); concept, design, tests and decisions are mine."
+        ]
+      },
+      "de": {
+        "unter": "Admin-Bot für TeamSpeak 6",
+        "kurz": "Ein Admin-Bot mit Web-Dashboard für einen TeamSpeak-6-Server: Ränge, Rechte, Spieleserver, AFK-Mover und Twitch-Meldungen, auf Deutsch und Englisch.",
+        "fakten": [["Sprache", "Python, ohne fremde Bibliotheken"], ["Läuft auf", "Docker Compose, Pterodactyl/Pelican oder reinem Python"], ["Stand", "1.0.1, Beta"]],
+        "gemacht": [
+          "Festgelegt, was der Bot kann und wie das Dashboard funktioniert: Rechte in Klartext wie bei Discord, Einrichtung in fünf Schritten.",
+          "Das Dashboard gestaltet und den Bot getestet.",
+          "Auf meinen eigenen Server gebracht, mit dem Startskript, und verwalte ihn von dort.",
+          "Den Code schreibt KI (Claude Code); Konzept, Gestaltung, Tests und Entscheidungen liegen bei mir."
+        ]
+      }
+    },
+    {
+      "id": "hammeter",
+      "name": "HamMeter",
+      "repo": "https://github.com/NennMichSchinken/HamMeter",
+      "repo2": "https://github.com/NennMichSchinken/HamMeter-Aion2",
+      "seite": "hammeter",
+      "bild": "bb_proj_ham",
+      "bild2": "bb_proj_aion",
+      "bilder": [
+        ["hammeter_ffxiv.jpg", "HamMeter for FFXIV: the meter in test mode", "HamMeter für FFXIV: das Meter im Testmodus"],
+        ["hammeter_aion.jpg", "HamMeter for Aion 2: the meter and the details of a player", "HamMeter für Aion 2: das Meter und die Details eines Spielers"]
+      ],
+      "en": {
+        "unter": "Damage meter for FFXIV and Aion 2",
+        "kurz": "A minimalist, easy-to-read combat tracker and damage meter, as a Dalamud plugin for FINAL FANTASY XIV and as an overlay for Aion 2.",
+        "fakten": [["FFXIV", "Dalamud plugin, 1.0.3"], ["Aion 2", "Overlay, 0.4.0"]],
+        "gemacht": ["My concept and direction, the code is written with AI (Claude Code)."]
+      },
+      "de": {
+        "unter": "Damage Meter für FFXIV und Aion 2",
+        "kurz": "Ein schlichter, gut lesbarer Combat Tracker und Damage Meter, als Dalamud-Plugin für FINAL FANTASY XIV und als Overlay für Aion 2.",
+        "fakten": [["FFXIV", "Dalamud-Plugin, 1.0.3"], ["Aion 2", "Overlay, 0.4.0"]],
+        "gemacht": ["Konzept und Steuerung von mir, den Code schreibt KI (Claude Code)."]
+      }
+    },
+    {
+      "id": "wispui",
+      "name": "WispUI",
+      "repo": "https://github.com/NennMichSchinken/WispUI",
+      "seite": "wispui",
+      "bild": "bb_proj_wisp",
+      "bilder": [
+        ["wispui_gruppe.jpg", "WispUI party frames, drawn like in the game", "Gruppenrahmen von WispUI, gezeichnet wie im Spiel"],
+        ["wispui_marken.jpg", "Quick Dispel: a square per party member", "Quick Dispel: ein Quadrat pro Gruppenmitglied"]
+      ],
+      "en": {
+        "unter": "UI suite for FFXIV",
+        "kurz": "A curated UI suite for FINAL FANTASY XIV: real party frames you size yourself, with good defaults instead of hundreds of switches.",
+        "fakten": [["Platform", "Dalamud plugin"], ["Status", "0.2.1"]],
+        "gemacht": ["My concept and direction, the code is written with AI (Claude Code)."]
+      },
+      "de": {
+        "unter": "UI-Suite für FFXIV",
+        "kurz": "Eine kuratierte UI-Suite für FINAL FANTASY XIV: echte Gruppenfenster, deren Größe du selbst bestimmst, mit guten Standards statt hundert Schaltern.",
+        "fakten": [["Plattform", "Dalamud-Plugin"], ["Stand", "0.2.1"]],
+        "gemacht": ["Konzept und Steuerung von mir, den Code schreibt KI (Claude Code)."]
+      }
+    }
+  ]
+}

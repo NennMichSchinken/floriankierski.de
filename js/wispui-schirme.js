@@ -413,7 +413,7 @@ function einstellungen(c, k) {
     text(c, n, x + 11, yy + 6, 11, { schrift: 'DM Sans', gewicht: 600, kontur: false, farbe: an ? '#EFD58F' : '#8E8E8E' });
     yy += 23;
   }
-  text(c, '0.2.0', x + 11, y + h - 18, 10, { schrift: 'DM Sans', gewicht: 400, kontur: false, farbe: '#6E6E6E' });
+  text(c, '0.2.1', x + 11, y + h - 18, 10, { schrift: 'DM Sans', gewicht: 400, kontur: false, farbe: '#6E6E6E' });
   const mx = x + nb + 12, mw = x + w - 12 - mx;                               // Inhalt
   text(c, 'Party Frames', mx, ny + 10, 16, { schrift: 'DM Sans', gewicht: 700, kontur: false, farbe: '#C3C3C3' });
   let tx = mx;                                                                 // Reiter (nur ganze)

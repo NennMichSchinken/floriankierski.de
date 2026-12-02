@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Projects · Florian Kierski</title>
+<meta name="description" content="Projects by Florian Kierski: TS6Hambot, HamMeter and WispUI, hung up like in a small gallery.">
+<!-- Galerie PROJECTS als Karte über der Gasse (Runde 108, Florians Wahl): Kopf mit der Galerie als Raum-Vignette
+     (3d/web/diorama.py --raum Uhrmacher, nach Osten offen) im Schaufenster in der Ladenfarbe, wie Devlog und WispUI.
+     Darunter eine Bilderwand: die Projekte als gerahmte Bilder mit Strahler und Schildchen, das neueste groß in der
+     Mitte. Ein Klick lässt das Bild zur Projektseite wachsen (FLIP: das Blatt startet genau auf dem Rahmen), mit
+     Bildern, Kurztext, Fakten, „Was ich gemacht habe“ und Links; ✕, Esc oder ein Klick daneben schrumpft es zurück.
+     Texte und Bilder aus daten/projekte.json (Fakten nur aus den READMEs), Screenshots in bilder/projekte/. EN/DE.
+     Vorschau-Server (lädt GLB und JSON). -->
+<script>
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    const de = q ? q === 'de' : localStorage.getItem('nullAlleySprache') === 'de';
+    if (de) { document.documentElement.dataset.sprache = 'de'; document.documentElement.lang = 'de'; }
+  } catch (e) { /* Englisch */ }
+  if (window.parent !== window && new URLSearchParams(location.search).has('eingebettet')) {
+    document.documentElement.classList.add('eingebettet');
+  }
+  // Wie die anderen Unterseiten immer als Karte über der Gasse (mit ?allein bleibt sie allein, zum Testen)
+  else if (window.parent === window && !new URLSearchParams(location.search).has('allein')) {
+    location.replace('./?seite=projekte');
+  }
+</script>
+<link rel="stylesheet" href="css/seitennav.css">
+<script src="js/seitennav.js" defer></script>
+<link rel="stylesheet" href="css/nachoben.css">
+<script src="js/nachoben.js" defer></script>
+<link rel="stylesheet" href="schriften/schriften.css">
+<style>
+  :root {
+    --hg: #FFC8A4;
+    --k: #bf8248; --k-text: #8a5a2e;                       /* Galerie (FARBEN Uhrmacher im Web-Test) */
+    --k-hell: color-mix(in srgb, var(--k) 13%, #fff);
+    --kopf: color-mix(in srgb, var(--k) 22%, #fff);        /* Schaufenster: 22 % Ladenfarbe auf Weiß */
+    --tinte: #2d2b45; --tinte2: #5d5770;
+    --wand: #FBF4E6; --rahmen: #6b4428; --papier: #fffdf8;
+  }
+  :root[data-sprache="de"] [lang="en"]:not(html), :root:not([data-sprache="de"]) [lang="de"]:not(html) { display: none !important; }
+  * { box-sizing: border-box; }
+  html.eingebettet { scrollbar-width: none; }
+  html.eingebettet::-webkit-scrollbar { display: none; }
+  body { margin: 0; background: var(--hg); color: var(--tinte); font: 18px/1.6 'Hanken Grotesk', system-ui, sans-serif;
+    overflow-x: clip; }
+  body.blatt-offen { overflow: hidden; }
+  a { color: var(--k-text); }
+  svg.sym { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 1179.98px), (max-height: 559.98px) { body { padding-bottom: 76px; } }
+
+  /* Kopfleiste wie die anderen Unterseiten */
+  .leiste { position: absolute; top: 0; left: 0; right: 0; z-index: 42; display: flex; justify-content: flex-end;
+    align-items: center; gap: 10px; padding: 18px clamp(16px, 3vw, 32px); }
+  .eingebettet .leiste { padding-top: 24px; }
+  .pille { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 0;
+    background: rgba(255, 249, 242, .92); color: var(--tinte); font: 700 15px/1.2 'Hanken Grotesk', system-ui, sans-serif;
+    text-decoration: none; box-shadow: 0 3px 12px rgba(45, 43, 69, .12); cursor: pointer; white-space: nowrap; }
+  .pille:hover { background: #fff; }
+  .sprache { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255, 249, 242, .92);
+    box-shadow: 0 3px 12px rgba(45, 43, 69, .12); }
+  .sprache button { border: 0; background: none; font: 700 14px/1 'Hanken Grotesk', system-ui, sans-serif;
+    color: var(--tinte); padding: 8px 12px; border-radius: 999px; cursor: pointer; opacity: .65; }
+  .sprache button[aria-pressed="true"] { background: var(--k-hell); color: var(--k-text); opacity: 1; }
+
+  /* Kopf: Schaufenster in der Ladenfarbe, die Galerie als Raum, unten der Bordstein (wie Devlog und WispUI) */
+  .schaufenster { position: relative; z-index: 1; background: var(--kopf); padding-left: var(--sn); }
+  .held { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center;
+    min-height: min(72vh, 760px); padding: 84px clamp(16px, 4vw, 56px) 30px; gap: clamp(16px, 3vw, 40px);
+    max-width: 1360px; margin: 0 auto; position: relative; }
+  .held.ohne-raum { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .held-text { max-width: 540px; }
+  .ort { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, .7); color: var(--k-text); font-weight: 700; font-size: 15px; }
+  .kicker { margin: 22px 0 6px; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--k-text); }
+  h1 { margin: 0; font-size: clamp(48px, 7vw, 84px); line-height: .95; font-weight: 800; letter-spacing: -.02em; }
+  .held-text p { margin: 20px 0 0; font-size: 19px; }
+  .raum { position: relative; aspect-ratio: 16 / 11; width: 100%; }
+  .raum canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+  .raum::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 3%; height: 10%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(110, 70, 30, .2), transparent); opacity: 0; transition: opacity .6s; }
+  .raum.da::after { opacity: 1; }
+  .tipp { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, .8); font-size: 14px; color: var(--tinte2); white-space: nowrap; transition: opacity .6s; }
+  .tipp.weg { opacity: 0; }
+  .bordstein { position: relative; height: 36px; margin-left: calc(-1 * var(--sn));
+    background: linear-gradient(#FBF0DC 0 3px, #F4E3C1 3px 11px, #E2CDA6 11px 100%); }
+  .bordstein::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; bottom: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 94px, rgba(150, 110, 70, .22) 94px 96px); }
+  .bordstein::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 16px;
+    background: linear-gradient(rgba(107, 51, 49, .2), rgba(107, 51, 49, 0)); }
+
+  /* Inhalt */
+  .bahn { padding-left: var(--sn); }
+  main { max-width: 1060px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 48px) 40px; }
+  h2 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 38px); line-height: 1.1; letter-spacing: -.01em; }
+  .leise { margin: 0 0 22px; color: var(--tinte2); font-size: 17px; }
+
+  /* Die Bilderwand: helle Wand wie in der Galerie, oben eine Leiste mit Strahlern; die Bilder in Holzrahmen mit
+     Passepartout, darunter ein Schildchen wie im Museum. Das neueste hängt groß in der Mitte. */
+  .wand { position: relative; background: var(--wand); border-radius: 26px; padding: 56px clamp(18px, 4vw, 48px) 40px;
+    box-shadow: 0 18px 44px rgba(110, 70, 30, .16), inset 0 0 0 1px rgba(150, 110, 70, .12);
+    display: grid; grid-template-columns: 1fr 1.5fr 1fr; align-items: center; gap: clamp(18px, 3.5vw, 44px);
+    isolation: isolate; }                                            /* Lichtkegel der Strahler liegen auf der Wand */
+  .wand::before { content: ''; position: absolute; left: 24px; right: 24px; top: 18px; height: 6px; border-radius: 3px;
+    background: #d9cdb6; }                                           /* Stromschiene der Strahler */
+  .bild { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+    font: inherit; color: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
+  .bild .licht { position: absolute; left: 50%; top: -34px; width: 16px; height: 12px; translate: -50% 0;
+    border-radius: 4px 4px 7px 7px; background: #3b3330; }
+  .bild .licht::after { content: ''; position: absolute; left: 50%; top: 10px; width: 260%; aspect-ratio: 1;
+    translate: -50% 0; background: radial-gradient(closest-side, rgba(255, 233, 196, .9), transparent); z-index: -1;
+    transform: scale(5, 4); transform-origin: top; opacity: .55; pointer-events: none; }
+  .rahmen { position: relative; display: block; padding: 10px; background: var(--papier); border: 9px solid var(--rahmen);
+    border-radius: 6px; box-shadow: 0 10px 22px rgba(70, 40, 20, .22), inset 0 0 0 1px rgba(0, 0, 0, .06);
+    transition: transform .25s, box-shadow .25s; }
+  .rahmen img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; background: #17171b; }
+  .bild:hover .rahmen, .bild:focus-visible .rahmen { transform: translateY(-3px);
+    box-shadow: 0 16px 30px rgba(70, 40, 20, .28), inset 0 0 0 1px rgba(0, 0, 0, .06); }
+  .bild:focus-visible { outline: none; }
+  .bild:focus-visible .rahmen { outline: 3px solid var(--k); outline-offset: 4px; }
+  .schild { display: block; margin: 14px auto 0; width: fit-content; max-width: 100%; padding: 7px 12px 8px;
+    background: #fff; border-radius: 6px; box-shadow: 0 2px 6px rgba(70, 40, 20, .12); text-align: left; }
+  .schild strong { display: block; font-size: 16px; line-height: 1.2; }
+  .schild small { display: block; font-size: 13px; color: var(--tinte2); line-height: 1.3; }
+  .schild .neu { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: 11.5px;
+    font-weight: 800; color: #fff; background: var(--k); vertical-align: 2px; }
+  .bild.gross .schild strong { font-size: 19px; }
+  @media (max-width: 760px) {
+    .wand { grid-template-columns: 1fr; padding-top: 52px; gap: 52px; }
+    .bild.gross { order: -1; }
+  }
+
+  .arbeit { margin-top: 64px; max-width: 680px; }
+  .arbeit p { margin: 0 0 12px; }
+  .knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .knopf { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 0;
+    font: 700 15px/1.2 'Hanken Grotesk', system-ui, sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .knopf.voll { background: var(--k); color: #fff; }
+  .knopf.voll:hover { background: var(--k-text); }
+  .knopf.leer { background: #fff9f2; color: var(--tinte); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--k) 35%, #fff); }
+  .knopf.leer:hover { background: #fff; }
+
+  /* Das Blatt: das angeklickte Bild wächst zur Projektseite (FLIP); dahinter wird die Seite gedämpft */
+  .dunkel { position: fixed; inset: 0; z-index: 60; background: rgba(45, 30, 20, .38); opacity: 0;
+    transition: opacity .35s; }
+  .dunkel.an { opacity: 1; }
+  /* Am Rechner Bild links, Text rechts (alles auf einen Blick, Florian mag kein langes Scrollen im Blatt) */
+  .blatt { position: fixed; z-index: 61; left: 50%; top: 50%; translate: -50% -50%; width: min(1120px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px); overflow: hidden; background: var(--papier);
+    border: 9px solid var(--rahmen); border-radius: 14px; box-shadow: 0 30px 80px rgba(40, 20, 10, .4);
+    transform-origin: 0 0; display: flex; flex-direction: column; }
+  /* Die dunkle Bildspalte reicht bis unten (Florian: kein weißer Rest unter den Screenshots), Bild mittig darin.
+     Großansicht (Florian: Bilder größer, aber kein Overlay über dem Overlay): im selben Blatt schiebt sich die
+     Textspalte zur Seite und das Bild nimmt die ganze Breite ein; Klick aufs Bild, Knopf oder Esc schaltet zurück. */
+  .rolle { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; display: flex;
+    align-items: stretch; }
+  .rolle > .bildteil { flex: 1.45 1 0; min-width: 0; transition: flex-grow .45s cubic-bezier(.2, .8, .2, 1); }
+  .rolle > .text { flex: 1 1 0; min-width: 0; overflow: hidden;
+    transition: flex-grow .45s cubic-bezier(.2, .8, .2, 1), opacity .2s, padding .45s; }
+  .blatt.weit .rolle > .text { flex-grow: 0; padding-left: 0; padding-right: 0; opacity: 0; visibility: hidden;
+    transition: flex-grow .45s cubic-bezier(.2, .8, .2, 1), opacity .15s, padding .45s, visibility 0s .45s; }
+  .blatt.auf .rolle > .text.weich { transition: flex-grow .45s cubic-bezier(.2, .8, .2, 1), opacity .3s .1s, padding .45s; }
+  .blatt .gross-bild { cursor: zoom-in; }
+  .blatt.weit .gross-bild { cursor: zoom-out; }
+  .blatt .weiter { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 13px; border: 0; border-radius: 999px; background: rgba(23, 23, 27, .78); color: #f4f4f6;
+    font: 700 14px/1.2 'Hanken Grotesk', system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(4px); }
+  .blatt .weiter:hover { background: rgba(23, 23, 27, .92); }
+  .blatt.weit .weiter { display: none; }                         /* in der Großansicht führt ✕ zurück zum Text */
+  .pfeil { position: absolute; top: 50%; z-index: 2; display: none; place-items: center; width: 48px; height: 48px;
+    translate: 0 -50%; border: 0; border-radius: 50%; background: rgba(255, 249, 242, .92); color: var(--tinte);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .3); cursor: pointer; }
+  .pfeil:hover { background: #fff; }
+  .pfeil .sym { width: 24px; height: 24px; }
+  .pfeil.links { left: 14px; } .pfeil.rechts { right: 14px; }
+  .blatt.weit .pfeil { display: grid; }
+  .bildrahmen { position: relative; }
+  .eingebettet .blatt { max-height: calc(100vh - 120px); top: calc(50% + 30px); }
+  .blatt[hidden] { display: none; }
+  .blatt .zu { position: absolute; top: 10px; right: 10px; z-index: 2; width: 42px; height: 42px;
+    display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 249, 242, .95);
+    color: var(--tinte); box-shadow: 0 3px 12px rgba(45, 43, 69, .18); cursor: pointer; }
+  .blatt .zu:hover { background: #fff; }
+  .bildteil { background: #17171b; padding-bottom: 12px; }
+  /* Runde 108 (Florian): das Blatt ist so hoch wie die Bildspalte, kein Schwarz über und unter dem Bild; der Text
+     rechts scrollt für sich (.innen liegt absolut in der Spalte, so bestimmt nur das Bild die Höhe) und blendet unten
+     weich aus, solange noch mehr kommt */
+  .text { position: relative; }
+  .text > .innen { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    padding: 26px 30px 28px; }
+  .text.mehr > .innen { mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
+  .blatt .gross-bild { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: #17171b; }
+  .blatt.weit .gross-bild { aspect-ratio: auto; height: calc(100vh - 215px); }   /* passt samt Daumen ins Blatt */
+  .eingebettet .blatt.weit .gross-bild { height: calc(100vh - 287px); }
+  .blatt .weich { opacity: 0; transition: opacity .15s; }
+  .blatt.auf .weich { opacity: 1; transition: opacity .3s .1s; }
+  .daumen { display: flex; gap: 8px; padding: 10px 12px 0; overflow-x: auto; }
+  .daumen button { flex: none; width: 84px; padding: 0; border: 3px solid transparent; border-radius: 6px; cursor: pointer;
+    background: #2a2a31; overflow: hidden; }
+  .daumen button[aria-current="true"] { border-color: var(--k); }
+  .daumen img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  .bildtext { margin: 8px 14px 0; font-size: 14px; color: #c9c3cf; }
+
+  .text h2 { margin: 0 44px 0 0; font-size: clamp(30px, 3.6vw, 40px); line-height: 1.1; }
+  .text .unter { margin: 2px 0 12px; font-weight: 700; color: var(--k-text); }
+  .text .kurz { margin: 0 0 16px; }
+  .text h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--k-text); }
+  .text ul { margin: 0 0 20px; padding-left: 20px; }
+  .text li { margin: 4px 0; font-size: 16px; }
+  .text dl { margin: 0 0 18px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 16px; }
+  .text dt { font-weight: 700; color: var(--tinte2); }
+  .text dd { margin: 0; }
+  @media (max-width: 860px) {
+    .blatt { width: calc(100vw - 20px); border-width: 6px; }
+    .rolle { display: block; }
+    .blatt.weit .rolle > .text { display: none; }
+    .blatt.weit .gross-bild, .eingebettet .blatt.weit .gross-bild { height: auto; max-height: calc(100vh - 260px); }
+    .text > .innen { position: static; overflow: visible; padding: 16px 18px 22px; }
+    .text.mehr > .innen { mask-image: none; -webkit-mask-image: none; }
+  }
+
+  .fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; margin-top: 56px; padding-top: 22px;
+    border-top: 2px dashed color-mix(in srgb, var(--tinte) 25%, transparent); font-size: 14px; color: var(--tinte2); }
+  .fuss p { margin: 0; }
+
+  .balken { display: none; }
+  .eingebettet .balken { display: block; position: fixed; right: 8px; top: 96px; bottom: 28px; width: 16px; z-index: 41;
+    cursor: pointer; touch-action: none; }
+  .balken::before, .balken i { position: absolute; left: 50%; width: 6px; translate: -50% 0; border-radius: 999px; }
+  .balken::before { content: ''; top: 0; bottom: 0; background: rgba(255, 249, 242, .7);
+    box-shadow: inset 0 0 0 1px rgba(107, 51, 49, .07); transition: width .15s; }
+  .balken i { top: 0; height: 40px; background: var(--k); box-shadow: 0 2px 6px rgba(107, 51, 49, .18); transition: width .15s; }
+  .balken:hover::before, .balken.zieht::before, .balken:hover i, .balken.zieht i { width: 10px; }
+  @media (max-width: 860px) {
+    .held { grid-template-columns: minmax(0, 1fr); padding-top: 76px; min-height: 0; }
+    .raum { order: -1; aspect-ratio: 4 / 3; }
+    .eingebettet .balken { right: 3px; top: 84px; bottom: 96px; width: 12px; }
+    .balken::before, .balken i { width: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tipp, .raum::after, .rahmen, .dunkel, .blatt .inhalt { transition: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three/build/three.module.min.js",
+  "three/addons/": "./lib/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<nav class="leiste" aria-label="Navigation">
+  <div class="sprache" role="group" aria-label="Language / Sprache">
+    <button type="button" data-sprache="en">EN</button><button type="button" data-sprache="de">DE</button>
+  </div>
+  <a class="pille heim" href="./" title="Florian Kierski">
+    <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>Home</a>
+</nav>
+
+<nav class="seitennav" aria-label="Projects">
+  <a class="sn-name" href="#held"><span lang="en">Projects</span><span lang="de">Projekte</span></a>
+  <ul class="sn-liste">
+    <li><a href="#wand-teil"><span lang="en">On the walls</span><span lang="de">An den Wänden</span></a></li>
+    <li><a href="#arbeit"><span lang="en">How I work</span><span lang="de">So arbeite ich</span></a></li>
+  </ul>
+  <button class="sn-knopf" type="button" aria-expanded="false"><span class="sn-jetzt"></span>
+    <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg></button>
+</nav>
+
+<div class="schaufenster">
+  <header class="held" id="held">
+    <div class="held-text">
+      <span class="ort">
+        <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg>
+        <span lang="en">Gallery</span><span lang="de">Galerie</span>
+      </span>
+      <p class="kicker"><span lang="en">By Florian Kierski</span><span lang="de">Von Florian Kierski</span></p>
+      <h1><span lang="en">Projects</span><span lang="de">Projekte</span></h1>
+      <p>
+        <span lang="en">All my projects in one place. The newest stands in the middle, the others hang on the walls.</span>
+        <span lang="de">Alle meine Projekte an einem Ort. Das neueste steht in der Mitte, die anderen hängen an den Wänden.</span>
+      </p>
+    </div>
+    <div class="raum" id="raum">
+      <span class="tipp weg" id="tipp"><span lang="en">Move the mouse to look around</span><span lang="de">Mit der Maus umsehen</span></span>
+    </div>
+  </header>
+  <div class="bordstein" aria-hidden="true"></div>
+</div>
+
+<div class="bahn">
+<main>
+  <section id="wand-teil" aria-labelledby="h-wand">
+    <h2 id="h-wand"><span lang="en">On the walls</span><span lang="de">An den Wänden</span></h2>
+    <p class="leise"><span lang="en">Click a picture to step closer.</span><span lang="de">Klick auf ein Bild, um näher heranzugehen.</span></p>
+    <div class="wand" id="wand"></div>
+  </section>
+
+  <section class="arbeit" id="arbeit" aria-labelledby="h-arbeit">
+    <h2 id="h-arbeit"><span lang="en">How I work</span><span lang="de">So arbeite ich</span></h2>
+    <p><span lang="en">Every project starts with me: the idea, the requirements, the design and the tests. The code is written
+      with AI (Claude Code); I steer it, check every result and manage the versions with Git and GitHub.</span>
+      <span lang="de">Jedes Projekt beginnt bei mir: Idee, Anforderungen, Gestaltung und Tests. Den Code schreibt KI (Claude
+      Code); ich steuere sie, prüfe jedes Ergebnis und verwalte die Versionen mit Git und GitHub.</span></p>
+    <div class="knoepfe">
+      <a class="knopf voll" href="devlog.html" data-seite="devlog"><span lang="en">What's new</span><span lang="de">Neuigkeiten</span>
+        <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+      <a class="knopf leer" href="https://github.com/NennMichSchinken" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </section>
+
+  <footer class="fuss">
+    <p><a href="https://github.com/NennMichSchinken" target="_blank" rel="noopener">GitHub</a> ·
+      <a class="heim" href="./">Home</a></p>
+    <p><a href="impressum.html" data-seite="impressum"><span lang="en">Legal notice</span><span lang="de">Impressum</span></a> ·
+      <a href="datenschutz.html" data-seite="datenschutz"><span lang="en">Privacy</span><span lang="de">Datenschutz</span></a></p>
+  </footer>
+</main>
+</div>
+<div class="balken" id="balken" aria-hidden="true"><i></i></div>
+<div class="dunkel" id="dunkel" hidden></div>
+<article class="blatt" id="blatt" role="dialog" aria-modal="true" aria-labelledby="b-name" hidden></article>
+
+<script src="js/karte.js"></script>
+<script>
+// ---------------------------------------------------------------- Sprache, Karte, Scrollbalken
+(() => {
+  const root = document.documentElement, K = window.KARTE;
+  window.GALERIE = { pausiert: false, melde: K.melde };
+  K.verbinde({ pause: p => { window.GALERIE.pausiert = p; } });
+  K.setzeSprache(root.lang === 'de' ? 'de' : 'en');
+  const b = document.getElementById('balken');                 // Scrollbalken in der Karte (wie die Unterseiten)
+  if (K.eingebettet && b) {
+    const clamp = (v, a, c) => Math.min(c, Math.max(a, v));
+    const zeigen = () => {
+      const weg = root.scrollHeight - innerHeight, h = b.clientHeight, griff = b.firstElementChild;
+      const g = Math.max(36, h * innerHeight / (weg + innerHeight));
+      griff.style.height = `${g}px`;
+      griff.style.top = `${weg > 0 ? (h - g) * clamp(scrollY / weg, 0, 1) : 0}px`;
+    };
+    let zieht = false;
+    const nach = y => {
+      const r = b.getBoundingClientRect(), g = b.firstElementChild.offsetHeight;
+      scrollTo({ top: clamp((y - r.top - g / 2) / Math.max(1, r.height - g), 0, 1) * (root.scrollHeight - innerHeight),
+                 behavior: 'instant' });
+    };
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault(); b.setPointerCapture(e.pointerId); zieht = true; b.classList.add('zieht'); nach(e.clientY);
+    });
+    b.addEventListener('pointermove', e => { if (zieht) nach(e.clientY); });
+    const los = () => { zieht = false; b.classList.remove('zieht'); };
+    b.addEventListener('pointerup', los);
+    b.addEventListener('pointercancel', los);
+    addEventListener('scroll', zeigen, { passive: true });
+    addEventListener('resize', zeigen);
+    new ResizeObserver(zeigen).observe(document.body);
+  }
+})();
+</script>
+<script>
+// ---------------------------------------------------------------- Bilderwand und Blatt (Runde 108)
+// Beide Sprachen stehen als lang-Spans da (wie der Rest der Seite). Texte gehen als Text in die Seite, nie als HTML.
+(async () => {
+  const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SEITEN = { hammeter: ['null-meter-reise.html', 'null-meter', 'To the HamMeter page', 'Zur HamMeter-Seite'],
+                   wispui: ['wispui.html', 'wispui', 'To the WispUI page', 'Zur WispUI-Seite'] };
+  const wand = document.getElementById('wand'), blatt = document.getElementById('blatt');
+  const dunkel = document.getElementById('dunkel');
+  let daten;
+  try { daten = await (await fetch('daten/projekte.json')).json(); } catch (e) { console.warn(e); return; }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const zwei = (tag, cls, en, de) => {
+    const f = document.createDocumentFragment();
+    for (const [l, t] of [['en', en], ['de', de]]) { const e = el(tag, cls, t); e.lang = l; f.append(e); }
+    return f;
+  };
+  const de = () => document.documentElement.lang === 'de';
+  const pfeil = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'sym');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />'; return s; };
+
+  // Wand: das erste Projekt (das neueste) groß in der Mitte, die anderen links und rechts
+  const P = daten.projekte, reihe = [P[1], P[0], ...P.slice(2)].filter(Boolean);
+  for (const p of reihe) {
+    const neu = p === P[0];
+    const b = el('button', neu ? 'bild gross' : 'bild');
+    b.type = 'button';
+    b.dataset.id = p.id;
+    b.append(el('span', 'licht'));
+    const r = el('span', 'rahmen'), im = el('img');
+    im.src = `bilder/projekte/${p.bilder[0][0]}`; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+    r.append(im); b.append(r);
+    const s = el('span', 'schild'), st = el('strong', '', p.name);
+    if (neu) st.append(zwei('span', 'neu', 'New', 'Neu'));
+    s.append(st, zwei('small', '', p.en.unter, p.de.unter));
+    b.append(s);
+    b.setAttribute('aria-label', p.name);
+    b.addEventListener('click', () => oeffne(p, b));
+    wand.append(b);
+  }
+
+  // Blatt füllen
+  function fuelle(p) {
+    blatt.replaceChildren();
+    const zu = el('button', 'zu'); zu.type = 'button'; zu.setAttribute('aria-label', de() ? 'Schließen' : 'Close');
+    zu.innerHTML = '<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>';
+    // ✕: in der Großansicht zurück zum Text, sonst das Blatt schließen (Florian)
+    zu.addEventListener('click', () => { if (blatt.classList.contains('weit')) weit(false); else schliesse(); });
+    const gross = el('img', 'gross-bild'); gross.src = `bilder/projekte/${p.bilder[0][0]}`;
+    gross.alt = de() ? p.bilder[0][2] : p.bilder[0][1];
+    const bildteil = el('div', 'bildteil'), bildrahmen = el('div', 'bildrahmen');
+    const weiter = el('button', 'weiter weich'); weiter.type = 'button';
+    weiter.innerHTML = '<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6" />' +
+      '<path d="m21 3-7 7" /><path d="m3 21 7-7" /><path d="M9 21H3v-6" /></svg>';
+    weiter.append(zwei('span', '', 'Enlarge', 'Vergrößern'));
+    weiter.addEventListener('click', () => weit(true));
+    gross.addEventListener('click', () => weit(!blatt.classList.contains('weit')));
+    bildrahmen.append(gross, weiter);
+    // Pfeile links und rechts (nur in der Großansicht, Florian), dazu die Pfeiltasten
+    let jetzt = 0;
+    const zeige = i => {
+      jetzt = (i + p.bilder.length) % p.bilder.length;
+      const [datei, en, dee] = p.bilder[jetzt];
+      gross.src = `bilder/projekte/${datei}`; gross.alt = de() ? dee : en;
+      bildtext.replaceChildren(zwei('span', '', en, dee));
+      bildteil.querySelectorAll('.daumen button').forEach((x, k) => {
+        if (k === jetzt) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
+      });
+    };
+    blatt.zeige = schritt => zeige(jetzt + schritt);
+    if (p.bilder.length > 1) {
+      for (const [cls, schritt, en, dee, pfad] of [['pfeil links', -1, 'Previous picture', 'Vorheriges Bild', 'm15 18-6-6 6-6'],
+                                                   ['pfeil rechts', 1, 'Next picture', 'Nächstes Bild', 'm9 18 6-6-6-6']]) {
+        const pf = el('button', cls); pf.type = 'button'; pf.setAttribute('aria-label', de() ? dee : en);
+        pf.innerHTML = `<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="${pfad}" /></svg>`;
+        pf.addEventListener('click', () => zeige(jetzt + schritt));
+        bildrahmen.append(pf);
+      }
+    }
+    bildteil.append(bildrahmen);
+    const rolle = el('div', 'rolle');           // nur der Inhalt scrollt, ✕ bleibt oben
+    rolle.append(bildteil);
+    blatt.append(zu, rolle);
+    const inhalt = bildteil;                                  // Daumen und Bildtext unter dem großen Bild
+    const bildtext = el('p', 'bildtext weich'); bildtext.append(zwei('span', '', p.bilder[0][1], p.bilder[0][2]));
+    if (p.bilder.length > 1) {
+      const d = el('div', 'daumen weich');
+      p.bilder.forEach(([datei, en, dee], i) => {
+        const k = el('button'); k.type = 'button'; k.setAttribute('aria-label', de() ? dee : en);
+        if (!i) k.setAttribute('aria-current', 'true');
+        const ki = el('img'); ki.src = `bilder/projekte/${datei}`; ki.alt = ''; ki.loading = 'lazy';
+        k.append(ki);
+        k.addEventListener('click', () => zeige(i));
+        d.append(k);
+      });
+      inhalt.append(d);
+    }
+    inhalt.append(bildtext);
+    const t = el('div', 'text weich'), innen = el('div', 'innen'), links = el('div'), rechts = el('div');
+    const h = el('h2', '', p.name); h.id = 'b-name';
+    links.append(h, zwei('p', 'unter', p.en.unter, p.de.unter), zwei('p', 'kurz', p.en.kurz, p.de.kurz));
+    const h3 = el('h3'); h3.append(zwei('span', '', 'What I did', 'Was ich gemacht habe'));
+    const ul = el('ul');
+    p.en.gemacht.forEach((g, i) => ul.append(zwei('li', '', g, p.de.gemacht[i] || g)));
+    links.append(h3, ul);
+    const h3b = el('h3'); h3b.append(zwei('span', '', 'Facts', 'Fakten'));
+    const dl = el('dl');
+    p.en.fakten.forEach(([a, b], i) => {
+      const [ad, bd] = p.de.fakten[i] || [a, b];
+      dl.append(zwei('dt', '', a, ad), zwei('dd', '', b, bd));
+    });
+    const kn = el('div', 'knoepfe');
+    if (p.seite && SEITEN[p.seite]) {
+      const [href, seite, en, dee] = SEITEN[p.seite];
+      const a = el('a', 'knopf voll'); a.href = href; a.dataset.seite = seite;
+      a.append(zwei('span', '', en, dee), pfeil()); kn.append(a);
+    }
+    for (const [url, zusatz] of [[p.repo, p.repo2 ? ' FFXIV' : ''], [p.repo2, ' Aion 2']]) {
+      if (!url) continue;
+      const a = el('a', 'knopf leer', `GitHub${zusatz} ↗`); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      kn.append(a);
+    }
+    rechts.append(h3b, dl, kn);
+    innen.append(links, rechts);
+    t.append(innen);
+    const mehr = () => t.classList.toggle('mehr', innen.scrollHeight - innen.scrollTop - innen.clientHeight > 4);
+    innen.addEventListener('scroll', mehr, { passive: true });
+    new ResizeObserver(mehr).observe(innen);
+    rolle.append(t);
+    return zu;
+  }
+
+  // Großansicht im selben Blatt an/aus; sofort: ohne Übergang (vor dem Schrumpfen, damit das Bild richtig sitzt)
+  function weit(an, sofort = false) {
+    const teile = [...blatt.querySelectorAll('.rolle > *')];
+    if (sofort || RUHIG) teile.forEach(t => { t.style.transition = 'none'; });
+    blatt.classList.toggle('weit', an);
+    const zu = blatt.querySelector('.zu');
+    if (zu) zu.setAttribute('aria-label', an ? (de() ? 'Zurück zum Text' : 'Back to the text') : (de() ? 'Schließen' : 'Close'));
+    if (sofort || RUHIG) { void blatt.offsetWidth; teile.forEach(t => { t.style.transition = ''; }); }
+  }
+
+  // Wachsen und Schrumpfen (FLIP): Das große Bild im Blatt startet genau auf dem Bild an der Wand (gleiches
+  // Seitenverhältnis 3 : 2), der Rest des Blatts ist anfangs weggeschnitten (clip-path) und klappt beim Wachsen auf.
+  let von = null, laeuft = false;
+  function flip(r, rueck) {
+    const z = blatt.getBoundingClientRect(), g = blatt.querySelector('.gross-bild').getBoundingClientRect();
+    const s = r.width / g.width;
+    const lx = g.left - z.left, ly = g.top - z.top;            // Lage des Bilds im Blatt (ohne Verwandlung)
+    const start = { transform: `translate(${r.left - z.left - s * lx}px, ${r.top - z.top - s * ly}px) scale(${s})`,
+                    clipPath: `inset(${ly}px ${z.right - g.right}px ${z.bottom - g.bottom}px ${lx}px round 2px)` };
+    const ende = { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 6px)' };
+    const anim = blatt.animate(rueck ? [ende, start] : [start, ende],
+      { duration: 520, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+    // Sicherheitsnetz: zeichnet der Browser gerade nicht (Tab im Hintergrund), nach 1,2 s trotzdem weiter
+    return Promise.race([anim.finished.catch(() => {}), new Promise(r => setTimeout(r, 1200))]);
+  }
+  async function oeffne(p, b) {
+    if (laeuft || !blatt.hidden) return;
+    laeuft = true; von = b;
+    const zu = fuelle(p);
+    weit(false, true);
+    blatt.hidden = false; dunkel.hidden = false;
+    document.body.classList.add('blatt-offen');
+    blatt.querySelector('.rolle').scrollTop = 0;
+    blatt.querySelector('.innen').scrollTop = 0;
+    requestAnimationFrame(() => dunkel.classList.add('an'));
+    if (!RUHIG) await flip(b.querySelector('img').getBoundingClientRect(), false);
+    blatt.getAnimations().forEach(a => a.cancel());
+    blatt.classList.add('auf');
+    blatt.querySelector('.innen').dispatchEvent(new Event('scroll'));   // Ausblenden unten gleich richtig
+    zu.focus({ preventScroll: true });
+    laeuft = false;
+  }
+  async function schliesse() {
+    if (laeuft || blatt.hidden) return;
+    laeuft = true;
+    weit(false, true);                                        // Großansicht sofort zu, dann schrumpfen
+    blatt.classList.remove('auf');
+    dunkel.classList.remove('an');
+    blatt.querySelector('.rolle').scrollTop = 0;
+    blatt.querySelector('.innen').scrollTop = 0;
+    const g = blatt.querySelector('.gross-bild'), erst = von && von.querySelector('img');
+    if (g && erst && g.src !== erst.src) g.src = erst.src;    // zurück aufs Bild, das an der Wand hängt
+    if (!RUHIG && von) await flip(erst.getBoundingClientRect(), true);
+    blatt.getAnimations().forEach(a => a.cancel());
+    blatt.hidden = true; dunkel.hidden = true;
+    document.body.classList.remove('blatt-offen');
+    if (von) von.focus({ preventScroll: true });
+    laeuft = false;
+  }
+  dunkel.addEventListener('click', schliesse);
+  // Esc schließt zuerst das Blatt (sonst schlösse karte.js die ganze Karte)
+  document.addEventListener('keydown', e => {
+    if (!blatt.hidden && blatt.classList.contains('weit') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault(); blatt.zeige(e.key === 'ArrowLeft' ? -1 : 1); return;   // Pfeiltasten in der Großansicht
+    }
+    if (e.key === 'Escape' && !blatt.hidden) {                 // erst die Großansicht, dann das Blatt
+      e.stopPropagation();
+      if (blatt.classList.contains('weit')) weit(false); else schliesse();
+    }
+  }, true);
+  blatt.addEventListener('keydown', e => {                    // Fokus bleibt im Blatt
+    if (e.key !== 'Tab') return;
+    const f = [...blatt.querySelectorAll('button, a[href]')].filter(x => x.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+  // Klick auf einen Link zu einer anderen Unterseite: die Gasse tauscht die Karte (karte.js), das Blatt geht zu
+  blatt.addEventListener('click', e => { if (e.target.closest('a[data-seite]')) setTimeout(() => { if (!blatt.hidden) schliesse(); }, 300); });
+  window.GALERIE.oeffne = id => { const b = wand.querySelector(`[data-id="${id}"]`); if (b) b.click(); };
+  // ?halt=ts6hambot (Poster im Atelier): nach dem Landen der Karte zur Wand und das Bild gleich heranholen
+  const halt = new URLSearchParams(location.search).get('halt');
+  if (halt && wand.querySelector(`[data-id="${CSS.escape(halt)}"]`)) {
+    await KARTE.gelandet();
+    document.getElementById('wand-teil').scrollIntoView({ block: 'start', behavior: 'instant' });
+    setTimeout(() => window.GALERIE.oeffne(halt), RUHIG ? 0 : 350);
+  }
+})();
+</script>
+<script type="module">
+// ---------------------------------------------------------------- Kopf: die Galerie als Raum-Vignette
+// Wie der Kiosk auf devlog.html: baut sich auf, die Lichter gehen weich an (Florian: nie flackern), pendelt leicht und
+// wendet sich der Maus zu. Die Galerie öffnet nach Osten, die Kamera schaut von vorn rechts unten (dort fehlt die
+// Südwand).
+import * as THREE from 'three';
+import { gemeinsam, voxelMaterial, bereite } from './js/voxel.js';
+import { glbLader, pause } from './js/laden.js';
+
+const W = window.GALERIE;
+const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const huelle = document.getElementById('raum'), tipp = document.getElementById('tipp');
+const V3 = THREE.Vector3, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const glatt = k => k * k * (3 - 2 * k);
+const backOut = k => { const c = 1.70158; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
+function ohneRaum() {                                        // ohne WebGL oder wenn die GLB nicht lädt: nur der Text
+  huelle.remove();
+  document.getElementById('held').classList.add('ohne-raum');
+  W.melde('bereit');
+  W.melde('ruhig');
+}
+
+let renderer, gltf;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  gltf = await glbLader().loadAsync('modelle/raum_uhrmacher.glb');
+} catch (e) {
+  console.warn(e);
+  if (renderer) renderer.dispose();
+  ohneRaum();
+}
+if (gltf) { await KARTE.gelandet(); start(); }
+
+async function start() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setClearColor(0x000000, 0);
+  huelle.prepend(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 0.5, 200);
+  const G = gemeinsam(), motive = bereite(THREE, gltf, G);
+  scene.add(gltf.scene);
+  gltf.scene.updateMatrixWorld(true);
+
+  const assoc = gltf.parser.associations, knoten = [];
+  gltf.scene.traverse(o => { const a = assoc.get(o); if (a && a.nodes !== undefined) knoten.push(o); });
+  const box = new THREE.Box3().setFromObject(gltf.scene), mitte = box.getCenter(new V3());
+  const AZ = Math.PI / 2 - 0.7, EL = 0.56;                  // von Osten, etwas von Süden (Südwand fehlt), 32° von oben
+
+  // Aufbau wie Devlog: Sockel, Boden und Wände wachsen Lage für Lage, dann ploppen die Teile auf
+  const GRUND = ['Raum_Sockel', 'Raum_Gehweg', 'Uhrmacher', 'Uhrmacher_innen'];
+  const schnitt = { value: RUHIG ? 1e9 : box.min.y };
+  for (const o of knoten.filter(k => GRUND.includes(k.name))) {
+    o.traverse(m => { if (m.isMesh && m.material.isShaderMaterial) m.material = voxelMaterial(THREE, G, { schnitt }); });
+  }
+  const istKnoten = new Set(knoten), einheiten = [];
+  for (const o of knoten) {
+    if (GRUND.includes(o.name)) continue;
+    let p = o.parent, drunter = false;
+    for (; p && p !== gltf.scene; p = p.parent) if (istKnoten.has(p) && !GRUND.includes(p.name)) drunter = true;
+    if (drunter) continue;
+    const b = new THREE.Box3().setFromObject(o), m = b.getCenter(new V3());
+    const anker = o.parent.worldToLocal(new V3(m.x, b.min.y, m.z));
+    einheiten.push({ o, b, anker, pos: o.position.clone(), sc: o.scale.clone() });
+  }
+  const T_WAND = 1.2, H0 = box.min.y, H1 = box.max.y;
+  const hoeheBei = t => H0 + (H1 - H0 + 0.1) * (1 - (1 - clamp(t / T_WAND, 0, 1)) ** 2);
+  const zuerst = t => { for (let s = 0; s < 3; s += 0.02) if (hoeheBei(s) >= t) return s; return T_WAND; };
+  let zufall = 7;
+  const rnd = () => { zufall = (zufall * 16807) % 2147483647; return zufall / 2147483647; };
+  for (const u of einheiten) { u.delay = Math.max(0.35, zuerst(u.b.min.y + 0.05)) + 0.15 + rnd() * 0.75; u.dauer = 0.45; }
+  const ENDE = Math.max(T_WAND, ...einheiten.map(u => u.delay + u.dauer));
+  const AN = ENDE + 0.1;
+  const leuchten = t => 0.12 + 0.88 * glatt(clamp((t - AN) / 0.6, 0, 1));   // weich an, kein Flackern
+
+  const weg = new V3();
+  function aufbau(t) {
+    schnitt.value = t >= T_WAND ? 1e9 : Math.floor(hoeheBei(t) * 16) / 16 + 0.001;
+    for (const u of einheiten) {
+      const k = clamp((t - u.delay) / u.dauer, 0, 1), s = k <= 0 ? 0.0001 : backOut(k);
+      u.o.visible = k > 0;
+      u.o.scale.copy(u.sc).multiplyScalar(s);
+      u.o.position.copy(u.anker).addScaledVector(weg.copy(u.pos).sub(u.anker), s);
+    }
+    const l = leuchten(t);
+    G.uLeuchten.value = l;
+    for (const m of motive) m.color.setScalar(Math.max(0.12, l));
+    G.uSchatten.value = glatt(clamp((t - ENDE + 0.5) / 1.2, 0, 1));
+  }
+
+  // Blick: pendelt leicht, wendet sich der Maus zu; auf dem Handy mit dem Finger drehen, nach 2 s zurück
+  let mx = 0, my = 0, zx = 0, zy = 0, zieh = null, ziehAz = 0, ziehZiel = 0, ruheBis = 0;
+  const hold = document.getElementById('held');
+  hold.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = renderer.domElement.getBoundingClientRect();
+    mx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+    my = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+    tipp.classList.add('weg');
+  });
+  hold.addEventListener('pointerleave', () => { mx = 0; my = 0; });
+  const cv = renderer.domElement;
+  cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') zieh = { x: e.clientX, az: ziehZiel }; });
+  addEventListener('pointermove', e => { if (zieh) ziehZiel = clamp(zieh.az - (e.clientX - zieh.x) * 0.006, -0.9, 0.9); });
+  addEventListener('pointerup', () => { if (zieh) { zieh = null; ruheBis = performance.now() + 2000; } });
+  addEventListener('pointercancel', () => { zieh = null; ruheBis = performance.now() + 2000; });
+  if (!RUHIG && matchMedia('(pointer: fine)').matches) setTimeout(() => tipp.classList.remove('weg'), 3600);
+
+  // Einpassen wie beim Kiosk: der ganze Raum bei jedem erreichbaren Winkel mit Rand im Bild, senkrecht mittig
+  const ecken = [], schon = new Set(), pw = new V3();
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      pw.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      const s = `${Math.round(pw.x * 50)},${Math.round(pw.y * 50)},${Math.round(pw.z * 50)}`;
+      if (!schon.has(s)) { schon.add(s); ecken.push(pw.clone()); }
+    }
+  });
+  const achsen = (az, el) => {
+    const zur = new V3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
+    const rechts = new V3(0, 1, 0).cross(zur).normalize();
+    return { zur, rechts, oben: zur.clone().cross(rechts) };
+  };
+  const blickpunkt = mitte.clone();
+  let abstand = 10;
+  function einpassen() {
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), tanH = tanV * camera.aspect, RAND = 0.94;
+    const noetig = ziel => {
+      let d = 0;
+      for (let az = AZ - 0.34; az <= AZ + 0.341; az += 0.068) for (const el of [EL - 0.1, EL, EL + 0.1]) {
+        const { zur, rechts, oben } = achsen(az, el), kh = 1 / (RAND * tanH), kv = 1 / (RAND * tanV);
+        for (const p of ecken) {
+          const qx = p.x - ziel.x, qy = p.y - ziel.y, qz = p.z - ziel.z;
+          const zb = qx * zur.x + qy * zur.y + qz * zur.z;
+          const rb = Math.abs(qx * rechts.x + qy * rechts.y + qz * rechts.z), ob = Math.abs(qx * oben.x + qy * oben.y + qz * oben.z);
+          d = Math.max(d, zb + rb * kh, zb + ob * kv);
+        }
+      }
+      return d;
+    };
+    blickpunkt.copy(mitte);
+    abstand = noetig(blickpunkt);
+    const { zur, oben } = achsen(AZ, EL);
+    let lo = 1e9, hi = -1e9;
+    for (const p of ecken) {
+      const q = p.clone().sub(mitte), y = q.dot(oben) / ((abstand - q.dot(zur)) * tanV);
+      lo = Math.min(lo, y); hi = Math.max(hi, y);
+    }
+    blickpunkt.addScaledVector(oben, (lo + hi) / 2 * abstand * tanV);
+    abstand = noetig(blickpunkt);
+  }
+  function groesse() {
+    const w = huelle.clientWidth, h = huelle.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    einpassen();
+  }
+  new ResizeObserver(groesse).observe(huelle);
+  groesse();
+  function blick(t, dt) {
+    const pendel = RUHIG ? 0 : glatt(clamp((t - ENDE) / 1.5, 0, 1));
+    const k = 1 - Math.exp(-dt * 3);
+    zx += ((RUHIG ? 0 : mx) - zx) * k; zy += ((RUHIG ? 0 : my) - zy) * k;
+    if (!zieh && performance.now() > ruheBis) ziehZiel *= 1 - Math.min(1, dt * 1.2);
+    ziehAz += (ziehZiel - ziehAz) * (1 - Math.exp(-dt * 8));
+    const az = AZ + pendel * 0.12 * Math.sin(t * 2 * Math.PI / 18) - zx * 0.2 + ziehAz;
+    const el = EL + pendel * 0.03 * Math.sin(t * 2 * Math.PI / 11) - zy * 0.07;
+    camera.position.set(blickpunkt.x + abstand * Math.cos(el) * Math.sin(az), blickpunkt.y + abstand * Math.sin(el),
+                        blickpunkt.z + abstand * Math.cos(el) * Math.cos(az));
+    camera.lookAt(blickpunkt);
+  }
+
+  // Schleife; steht, solange der Kopf nicht zu sehen ist oder die Karte zu ist
+  let sichtbar = true, t = RUHIG ? 99 : 0, vorher = performance.now(), ruhigGemeldet = false;
+  new IntersectionObserver(e => { sichtbar = e[0].isIntersecting; }).observe(huelle);
+  aufbau(t);
+  await renderer.compileAsync(scene, camera);                // vorwärmen wie Devlog (Runde 93)
+  await pause();
+  cv.style.visibility = 'hidden';
+  blick(t, 0);
+  aufbau(99);
+  renderer.render(scene, camera);
+  aufbau(t);
+  await pause();
+  function bild(now, immer = false) {
+    const dt = Math.min(0.1, (now - vorher) / 1000);
+    vorher = now;
+    if ((!sichtbar || W.pausiert) && !immer) return;
+    t += dt;
+    if (t < AN + 2) aufbau(t);                               // danach steht alles
+    else if (!ruhigGemeldet) { ruhigGemeldet = true; W.melde('ruhig'); }
+    G.uZeit.value = RUHIG ? 0 : t;
+    blick(t, dt);
+    renderer.render(scene, camera);
+  }
+  const schleife = now => { bild(now); requestAnimationFrame(schleife); };
+  requestAnimationFrame(now => { vorher = now; cv.style.visibility = ''; huelle.classList.add('da'); schleife(now); W.melde('bereit'); });
+  window.__raum = { scene, camera, renderer, gltf, G, einheiten, ENDE, groesse,
+    schritt: n => { for (let i = 0; i < n; i++) bild(vorher + 50, true); } };
+}
+</script>
+</body>
+</html>

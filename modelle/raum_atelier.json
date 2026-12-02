@@ -225,7 +225,7 @@
    ]
   },
   {
-   "text": "Uhrmacher · Timer",
+   "text": "Galerie · Projects",
    "pos": [
     22.125,
     1.875,
@@ -251,7 +251,7 @@
   {
    "text": "Katze (Easter Egg)",
    "pos": [
-    0.625,
+    0.5312,
     4.5,
     -12.5
    ]
@@ -296,7 +296,7 @@
    "name": "Katze",
    "symbol": "ei",
    "pos": [
-    0.625,
+    0.5312,
     5.5,
     -12.5
    ]
@@ -332,13 +332,13 @@
   "glaetten": 3,
   "raum": "Atelier",
   "geraet": "OPTIX",
-  "backen_s": 28.6,
-  "backen2_s": 21.8,
+  "backen_s": 13.7,
+  "backen2_s": 12.2,
   "gruppen": 25,
   "samples_allein": 32,
-  "ecken": 39208,
+  "ecken": 39404,
   "glb_kb": 116,
-  "gesamt_s": 55.6,
+  "gesamt_s": 29.5,
   "qpos": 14,
   "qfarbe": 16
  }

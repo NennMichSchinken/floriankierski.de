@@ -11,8 +11,9 @@
 <!-- Devlog-Seite als Karte über der Gasse (Livegang G, Florians Wahl: Variante B). Kopf: der Kiosk als Raum-Vignette
      (3d/web/diorama.py --raum Kiosk) im Schaufenster in der Ladenfarbe, wie bei WispUI; die Lichter gehen weich an
      (nie flackern). Darunter „Gerade dran“ (Florians Text) und eine Fallblattanzeige wie am Bahnhof: je Projekt Name,
-     Stand und Link zum Repo, die Buchstaben klappen beim ersten Zeigen und beim Sprachwechsel durch. Keine Patchnotes,
-     keine Versionen (sie würden veralten). EN/DE. Vorschau-Server (lädt GLB). -->
+     Stand und Link zum Repo, die Buchstaben klappen beim ersten Zeigen und beim Sprachwechsel durch. Runde 108:
+     darunter „Neuigkeiten“, Sprechblasen an einer Zeitleiste aus den Release Notes (daten/devlog.json, geholt beim
+     Bauen von bau/devlog.ps1, Deutsch aus bau/devlog-hand.json). EN/DE. Vorschau-Server (lädt GLB). -->
 <script>
   try {
     const q = new URLSearchParams(location.search).get('lang');
@@ -29,6 +30,8 @@
 </script>
 <link rel="stylesheet" href="css/seitennav.css">
 <script src="js/seitennav.js" defer></script>
+<link rel="stylesheet" href="css/nachoben.css">
+<script src="js/nachoben.js" defer></script>
 <link rel="stylesheet" href="schriften/schriften.css">
 <style>
   :root {
@@ -136,6 +139,57 @@
   }
   @media (max-width: 420px) { .tafel { --z: 15px; } }
 
+  /* Neuigkeiten (Runde 108, Florians Wahl A): Sprechblasen an einer Zeitleiste, Einträge aus daten/devlog.json
+     (bau/devlog.ps1 holt die Release Notes beim Bauen); --f: Farbe des Projekts (Laden in der Gasse) */
+  .neues { margin-top: 64px; }
+  .neues[hidden] { display: none; }
+  .zeit { position: relative; margin: 22px 0 0; padding: 0 0 0 34px; list-style: none; }
+  .zeit::before { content: ''; position: absolute; left: 11px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px;
+    background: rgba(45, 43, 69, .16); }
+  .zeit > li { position: relative; margin: 0 0 20px; }
+  .zeit > li.alt { display: none; }
+  .zeit.alle > li.alt { display: block; }
+  .zeit .punkt { position: absolute; left: -31px; top: 17px; width: 19px; height: 19px; border-radius: 50%;
+    background: var(--f); border: 4px solid var(--hg); }
+  .blase { position: relative; background: #fff9f2; border-radius: 22px; padding: 14px 20px 12px;
+    box-shadow: 0 6px 18px rgba(120, 60, 20, .10); }
+  .blase::before { content: ''; position: absolute; left: -8px; top: 19px; width: 17px; height: 17px; background: #fff9f2;
+    transform: rotate(45deg); border-radius: 3px; }
+  .blase .kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .blase .name { font-weight: 800; color: var(--f); font-size: 18px; }
+  .blase .ver { font-weight: 800; font-size: 13px; line-height: 1.5; background: color-mix(in srgb, var(--f) 13%, #fff);
+    color: var(--f); border-radius: 999px; padding: 1px 9px; }
+  .blase .frisch { font-weight: 800; font-size: 12px; line-height: 1.5; color: #fff; background: var(--k-text);
+    border-radius: 999px; padding: 1px 9px; }
+  .blase time { margin-left: auto; font-size: 14px; color: var(--tinte2); }
+  .blase .intro { margin: 6px 0 0; font-size: 16px; }
+  .blase ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  .blase ul li { margin: 5px 0; font-size: 16px; line-height: 1.5; }
+  .blase ul li.rest { display: none; }
+  .blase.auf ul li.rest { display: list-item; }
+  .art { display: inline-block; margin-right: 7px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    line-height: 1.5; vertical-align: 1px; white-space: nowrap; }
+  .art.neu { background: #d9f2e9; color: #1f7a61; } .art.behoben { background: #ffe2d6; color: #b3401f; }
+  .art.besser, .art.geaendert { background: #e3e6fb; color: #3c45a5; } .art.entfernt { background: #ece9f1; color: #5d5770; }
+  .blase .unten { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; }
+  .blase .gh { font-size: 14px; font-weight: 700; color: var(--tinte); text-decoration: none; white-space: nowrap; }
+  .blase .gh:hover { text-decoration: underline; }
+  .zeit .mehr, .neues .aelter { font: 700 14px/1.4 'Hanken Grotesk', system-ui, sans-serif; color: var(--tinte2); border: 0;
+    background: none; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .neues .aelter { margin-left: 34px; font-size: 15px; }
+  .zeit > li.erst .blase { padding: 18px 24px 14px; }
+  .zeit > li.erst .name { font-size: 22px; }
+  .zeit > li.erst .punkt { width: 23px; height: 23px; left: -33px; top: 21px; }
+  .zeit > li.leer .blase { padding: 10px 20px; }
+  .zeit > li.leer .blase::before { top: 14px; } .zeit > li.leer .punkt { top: 12px; }
+  @media (max-width: 560px) {
+    .zeit { padding-left: 26px; } .zeit::before { left: 7px; }
+    .zeit .punkt, .zeit > li.erst .punkt { left: -27px; }
+    .blase { padding: 12px 16px 10px; } .zeit > li.erst .blase { padding: 14px 16px 12px; }
+    .blase time { margin-left: 0; flex-basis: 100%; }
+    .neues .aelter { margin-left: 26px; }
+  }
+
   .fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; margin-top: 56px; padding-top: 22px;
     border-top: 2px dashed color-mix(in srgb, var(--tinte) 25%, transparent); font-size: 14px; color: var(--tinte2); }
   .fuss p { margin: 0; }
@@ -175,6 +229,7 @@
   <ul class="sn-liste">
     <li><a href="#jetzt"><span lang="en">Right now</span><span lang="de">Gerade dran</span></a></li>
     <li><a href="#projekte"><span lang="en">Projects</span><span lang="de">Projekte</span></a></li>
+    <li><a href="#neues"><span lang="en">What's new</span><span lang="de">Neuigkeiten</span></a></li>
   </ul>
   <button class="sn-knopf" type="button" aria-expanded="false"><span class="sn-jetzt"></span>
     <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg></button>
@@ -190,8 +245,8 @@
       <p class="kicker"><span lang="en">By Florian Kierski</span><span lang="de">Von Florian Kierski</span></p>
       <h1>Devlog</h1>
       <p>
-        <span lang="en">What I am working on right now, and where each project lives on GitHub.</span>
-        <span lang="de">Woran ich gerade arbeite und wo jedes Projekt auf GitHub liegt.</span>
+        <span lang="en">What I am working on right now, and what is new in each project.</span>
+        <span lang="de">Woran ich gerade arbeite und was es in jedem Projekt Neues gibt.</span>
       </p>
     </div>
     <div class="raum" id="raum">
@@ -205,13 +260,13 @@
 <main>
   <section class="jetzt" id="jetzt" aria-labelledby="h-jetzt">
     <h2 id="h-jetzt"><span lang="en">Right now</span><span lang="de">Gerade dran</span></h2>
-    <p><span lang="en">The relaunch of this website is in its last steps before going live: legal notice and privacy, this
-      devlog, then a test run on phones. Most recently the string lights and the marquee in the alley came to life.
-      Latest release: HamMeter for Aion 2 0.4.0 on 9 October, with skill details for every player.</span>
-      <span lang="de">Die Neuauflage dieser Website ist in den letzten Schritten vor dem Start: Impressum und Datenschutz,
-      dieser Devlog, dann ein Testlauf auf dem Handy. Zuletzt sind die Lichterketten und das Lauflicht in der Gasse zum
-      Leben erwacht. Neuestes Release: HamMeter für Aion 2 0.4.0 am 9. Oktober, mit Skill-Details für jeden Spieler.</span></p>
-    <p class="stand"><span lang="en">As of 23 October 2026</span><span lang="de">Stand: 23. Oktober 2026</span></p>
+    <p><span lang="en">New project: TS6Hambot, an admin bot with a web dashboard for TeamSpeak 6 servers. Version 1.0.1
+      came out on 1 December, still as a beta. WispUI 0.2.1 (28 October) adds a ring round the mouse pointer. The
+      relaunch of this website has been live since 23 October.</span>
+      <span lang="de">Neues Projekt: TS6Hambot, ein Admin-Bot mit Web-Dashboard für TeamSpeak-6-Server. Version 1.0.1 ist
+      am 1. Dezember erschienen, noch als Beta. WispUI 0.2.1 (28. Oktober) bringt einen Ring um den Mauszeiger. Die
+      Neuauflage dieser Website ist seit dem 23. Oktober live.</span></p>
+    <p class="stand"><span lang="en">As of 1 December 2026</span><span lang="de">Stand: 1. Dezember 2026</span></p>
   </section>
 
   <section id="projekte" aria-labelledby="h-projekte">
@@ -220,6 +275,14 @@
       <div class="kopfzeile" aria-hidden="true"><span class="k1"><span lang="en">Project</span><span lang="de">Projekt</span></span>
         <span class="k2"><span lang="en">Status</span><span lang="de">Stand</span></span></div>
     </div>
+  </section>
+
+  <section class="neues" id="neues" aria-labelledby="h-neues" hidden>
+    <h2 id="h-neues"><span lang="en">What's new</span><span lang="de">Neuigkeiten</span></h2>
+    <p><span lang="en">Straight from the release notes of my projects.</span>
+      <span lang="de">Direkt aus den Release Notes meiner Projekte.</span></p>
+    <ol class="zeit" id="zeit"></ol>
+    <button class="aelter" type="button" id="aelter" hidden><span lang="en">Show older entries</span><span lang="de">Ältere Einträge zeigen</span></button>
   </section>
 
   <footer class="fuss">
@@ -239,13 +302,13 @@
   const root = document.documentElement, K = window.KARTE;
   const W = window.DEVLOG = { pausiert: false, melde: K.melde };
   const GH = 'https://github.com/NennMichSchinken';
-  // Stand (Florian): veröffentlichte Projekte mit ihrer Version (letztes Release auf GitHub, Stand 23.10.2026; bei
-  // einem neuen Release hier nachtragen), sonst der Stand. Der Timer ist in Planung und hat noch kein Repo.
+  // Stand (Florian): veröffentlichte Projekte mit ihrer Version (letztes Release auf GitHub, Stand 01.12.2026; bei
+  // einem neuen Release hier nachtragen), sonst der Stand. Der Timer ist verworfen (01.12.).
   const PROJEKTE = [
+    { name: ['TS6HAMBOT', 'TS6HAMBOT'], stand: ['V1.0.1 BETA', 'V1.0.1 BETA'], link: `${GH}/TS6Hambot` },
     { name: ['HAMMETER AION 2', 'HAMMETER AION 2'], stand: ['V0.4.0', 'V0.4.0'], link: `${GH}/HamMeter-Aion2` },
-    { name: ['WISPUI', 'WISPUI'], stand: ['V0.2.0', 'V0.2.0'], link: `${GH}/WispUI` },
-    { name: ['TIMER', 'TIMER'], stand: ['PLANNED', 'IN PLANUNG'], link: null },
-    { name: ['THIS WEBSITE', 'DIESE WEBSITE'], stand: ['IN PROGRESS', 'IN ARBEIT'], link: `${GH}/floriankierski.de` },
+    { name: ['WISPUI', 'WISPUI'], stand: ['V0.2.1', 'V0.2.1'], link: `${GH}/WispUI` },
+    { name: ['THIS WEBSITE', 'DIESE WEBSITE'], stand: ['LIVE', 'LIVE'], link: `${GH}/floriankierski.de` },
   ];
   const BREITE = [16, 11], ZEICHEN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789.[]-·';
   const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -330,6 +393,81 @@
     addEventListener('resize', zeigen);
     new ResizeObserver(zeigen).observe(document.body);
   }
+})();
+</script>
+<script>
+// ---------------------------------------------------------------- Neuigkeiten aus den Release Notes (Runde 108)
+// Beide Sprachen stehen als lang-Spans da (wie der Rest der Seite), der Sprachwechsel braucht kein neues Zeichnen.
+// Alle Texte gehen als Text in die Seite (textContent), nie als HTML.
+(async () => {
+  const PROJ = {                                              // Farbe des Ladens in der Gasse (FARBEN im Web-Test)
+    'TS6Hambot': { name: ['TS6Hambot', 'TS6Hambot'], f: '#8a5a2e' },
+    'HamMeter': { name: ['HamMeter for FFXIV', 'HamMeter für FFXIV'], f: '#c81f74' },
+    'HamMeter-Aion2': { name: ['HamMeter for Aion 2', 'HamMeter für Aion 2'], f: '#c81f74' },
+    'WispUI': { name: ['WispUI', 'WispUI'], f: '#0b7491' },
+    'floriankierski.de': { name: ['This website', 'Diese Website'], f: '#c43a26' },
+  };
+  const ART = { neu: ['New', 'Neu'], behoben: ['Fixed', 'Behoben'], geaendert: ['Changed', 'Geändert'],
+    besser: ['Improved', 'Besser'], entfernt: ['Removed', 'Entfernt'] };
+  const ZEIGE = 3, EINTRAEGE = 6;                             // Stichpunkte je Blase, Blasen bis „Ältere Einträge“
+  const teil = document.getElementById('neues'), liste = document.getElementById('zeit');
+  let daten;
+  try { daten = await (await fetch('daten/devlog.json')).json(); } catch (e) { console.warn(e); return; }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const zwei = (tag, cls, en, de) => {                        // dasselbe Element zweimal, je Sprache eins
+    const f = document.createDocumentFragment();
+    for (const [l, t] of [['en', en], ['de', de]]) { const e = el(tag, cls, t); e.lang = l; f.append(e); }
+    return f;
+  };
+  const datum = (d, l) => new Date(d + 'T12:00:00').toLocaleDateString(l === 'de' ? 'de-DE' : 'en-GB',
+    { day: 'numeric', month: 'long', year: 'numeric' });
+  daten.eintraege.forEach((e, i) => {
+    const p = PROJ[e.repo] || { name: [e.repo, e.repo], f: '#5d5770' };
+    const de = e.de || e.en;                                  // fehlt die Übersetzung, steht Englisch da
+    const n = e.en.punkte.length, leer = !e.en.intro && !n;
+    const li = el('li', [i ? '' : 'erst', leer ? 'leer' : '', i >= EINTRAEGE ? 'alt' : ''].join(' ').trim());
+    li.style.setProperty('--f', p.f);
+    li.append(el('span', 'punkt'));
+    const blase = el('article', 'blase'), kopf = el('div', 'kopf');
+    kopf.append(zwei('span', 'name', p.name[0], p.name[1]));
+    if (e.version) kopf.append(el('span', 'ver', e.version));
+    if (!i) kopf.append(zwei('span', 'frisch', 'New', 'Neu'));
+    const zeit = el('time'); zeit.dateTime = e.datum;
+    zeit.append(zwei('span', '', datum(e.datum, 'en'), datum(e.datum, 'de')));
+    kopf.append(zeit);
+    blase.append(kopf);
+    if (e.en.intro) blase.append(zwei('p', 'intro', e.en.intro, de.intro || e.en.intro));
+    if (n) {
+      const ul = el('ul');
+      e.en.punkte.forEach((pt, k) => {
+        const zeile = el('li', k >= ZEIGE ? 'rest' : '');
+        if (pt.art && ART[pt.art]) zeile.append(zwei('span', `art ${pt.art}`, ART[pt.art][0], ART[pt.art][1]));
+        zeile.append(zwei('span', '', pt.text, typeof de.punkte[k] === 'string' ? de.punkte[k] : pt.text));
+        ul.append(zeile);
+      });
+      blase.append(ul);
+    }
+    const unten = el('div', 'unten');
+    if (n > ZEIGE) {
+      const b = el('button', 'mehr'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+      const zu = () => { b.replaceChildren(blase.classList.contains('auf')
+        ? zwei('span', '', 'Show less', 'Weniger zeigen') : zwei('span', '', `All ${n} changes`, `Alle ${n} Änderungen`)); };
+      b.addEventListener('click', () => { blase.classList.toggle('auf'); b.setAttribute('aria-expanded', blase.classList.contains('auf')); zu(); });
+      zu(); unten.append(b);
+    } else unten.append(el('span'));
+    const a = el('a', 'gh'); a.href = e.url; a.target = '_blank'; a.rel = 'noopener';
+    a.append(zwei('span', '', e.version ? 'Release on GitHub ↗' : 'On GitHub ↗', e.version ? 'Release auf GitHub ↗' : 'Auf GitHub ↗'));
+    unten.append(a);
+    blase.append(unten);
+    li.append(blase);
+    liste.append(li);
+  });
+  const aelter = document.getElementById('aelter');
+  if (daten.eintraege.length > EINTRAEGE) {
+    aelter.hidden = false;
+    aelter.addEventListener('click', () => { liste.classList.add('alle'); aelter.hidden = true; });
+  }
+  teil.hidden = !daten.eintraege.length;
 })();
 </script>
 <script type="module">

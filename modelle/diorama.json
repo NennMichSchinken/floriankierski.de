@@ -225,7 +225,7 @@
    ]
   },
   {
-   "text": "Uhrmacher · Timer",
+   "text": "Galerie · Projects",
    "pos": [
     22.125,
     1.875,
@@ -331,13 +331,13 @@
   "samples": 128,
   "glaetten": 3,
   "geraet": "OPTIX",
-  "backen_s": 183.4,
-  "backen2_s": 156.1,
+  "backen_s": 204.4,
+  "backen2_s": 180.5,
   "gruppen": 45,
   "samples_allein": 32,
-  "ecken": 1591980,
+  "ecken": 1583148,
   "glb_kb": 3617,
-  "gesamt_s": 413.4,
+  "gesamt_s": 457.0,
   "qpos": 14,
   "qfarbe": 16
  }

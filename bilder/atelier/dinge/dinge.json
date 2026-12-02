@@ -962,9 +962,9 @@
     182
    ],
    "stufen": [
-    694,
-    2776,
-    11168
+    732,
+    2928,
+    11808
    ],
    "format": "abstand",
    "boxen": [
@@ -1000,10 +1000,10 @@
     "#3E9E73",
     "#8C939E",
     "#FF8FA3",
+    "#7FDCC5",
     "#FFC8A2",
     "#6EC6FF",
     "#FFFBF2",
-    "#FFD35A",
     "#FFFFFF",
     "#8A5A38",
     "#F2CC94"
@@ -1015,24 +1015,24 @@
     "train_green",
     "train_roof",
     "wall_coral",
+    "wall_mint",
     "wall_peach",
     "wall_sky",
     "wall_white",
-    "wall_yellow",
     "white",
     "wood_dark",
     "wood_light"
    ],
    "punkte": {
-    "papier_a.timer": [
-     -100,
+    "papier_a.ts6": [
+     -96,
      0,
-     4
+     8
     ],
-    "papier_b.timer": [
-     -60,
+    "papier_b.ts6": [
+     -64,
      0,
-     48
+     44
     ],
     "papier_a.meter": [
      -48,

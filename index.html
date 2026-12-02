@@ -354,7 +354,8 @@
                    'impressum': { datei: 'impressum.html', titel: 'Impressum · Florian Kierski', grund: '#FFC8A4' },
                    'datenschutz': { datei: 'datenschutz.html', titel: 'Datenschutz · Florian Kierski',
                                     grund: '#FFC8A4' },   // Livegang F: Impressum und Datenschutz
-                   'devlog': { datei: 'devlog.html', titel: 'Devlog · Florian Kierski', grund: '#D2EBE4' } };   // Livegang G
+                   'devlog': { datei: 'devlog.html', titel: 'Devlog · Florian Kierski', grund: '#D2EBE4' },   // Livegang G
+                   'projekte': { datei: 'projekte.html', titel: 'Projects · Florian Kierski', grund: '#F1E4D7' } };   // Runde 108
   const el = document.getElementById('seite'), blatt = el.querySelector('.blatt');
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const titelGasse = document.title;
@@ -421,7 +422,10 @@
   }
   function oeffne(slug, { push = true, sofort = false, halt = null } = {}) {
     if (!SEITEN[slug] || S.offen === slug) return;
-    if (push) history.pushState({ seite: slug }, '', S.adresse(slug));
+    // Runde 108 (Florian: Home schloss nur die oberste Karte): jeder Eintrag merkt sich, wie viele Unterseiten über der
+    // Gasse liegen; „Zurück“ im Browser geht Seite für Seite, ✕ Home springt mit history.go(−tiefe) in die Gasse
+    const tiefe = (history.state && history.state.seite ? history.state.tiefe || 1 : 0) + 1;
+    if (push) history.pushState({ seite: slug, tiefe }, '', S.adresse(slug));
     performance.mark('seite:oeffne');
     S.offen = slug;
     document.title = SEITEN[slug].titel;
@@ -459,7 +463,9 @@
   }
   function schliesse({ vonHistory = false } = {}) {
     if (!S.offen) return;
-    if (!vonHistory && history.state && history.state.seite) { history.back(); return; }   // popstate schließt
+    if (!vonHistory && history.state && history.state.seite) {   // popstate schließt (über alle Unterseiten)
+      history.go(-(history.state.tiefe || 1)); return;
+    }
     if (!vonHistory) history.replaceState(null, '', S.adresse(null));
     S.offen = null;
     S.verdeckt = false;                                      // Gasse zeichnet wieder, noch unter der Fläche
@@ -533,7 +539,7 @@
   // Dateien im Speicher des Browsers und ihre Shader übersetzt im Speicher der Grafik; beim echten Öffnen fällt diese
   // Arbeit weg. Nur am Rechner (am Handy kosten die Dateien Datenvolumen), schritt(n) nach jeder Seite.
   S.aufwaermen = async schritt => {
-    const liste = ['atelier', 'wispui', 'null-meter', 'devlog'], ende = performance.now() + 15000;
+    const liste = ['atelier', 'wispui', 'null-meter', 'devlog', 'projekte'], ende = performance.now() + 15000;
     for (const [i, slug] of liste.entries()) {
       if (!S.vorladen(slug)) return;
       await new Promise(r => { warm = r; setTimeout(r, Math.max(0, Math.min(6000, ende - performance.now()))); });
@@ -578,7 +584,7 @@
     const halt = new URLSearchParams(location.search).get('halt');   // Runde 75: von der Reise allein umgeleitet
     if (halt) { const u = new URL(location.href); u.searchParams.delete('halt'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
     history.replaceState(null, '', S.adresse(null));
-    history.pushState({ seite: direkt }, '', S.adresse(direkt));
+    history.pushState({ seite: direkt, tiefe: 1 }, '', S.adresse(direkt));
     oeffne(direkt, { push: false, sofort: true, halt });
   }
 })();
@@ -747,7 +753,7 @@ const CV = { en: 'lebenslauf/Florian-Kierski-CV.pdf',   // Runde 107: auf Deutsc
 // Unterseiten, die es als Prototyp schon gibt (Runde 50): der Hauptknopf der Karte führt dorthin statt ins Leere
 // Runde 56: Reise mit dem Lieferzug; seit Runde 62 als Karte über der Gasse (SEITE, Kennung für ?seite=…)
 const PROTOTYP = { '/null/meter': 'null-meter', '/null/ui': 'wispui', '/about': 'atelier',   // Runde 79: About
-                   '/devlog': 'devlog' };                   // Livegang G
+                   '/devlog': 'devlog', '/projects': 'projekte' };   // Livegang G, Runde 108
 const KI = { en: 'My concept and direction, the code is written with AI (Claude Code).',
              de: 'Konzept und Steuerung von mir, den Code schreibt KI (Claude Code).' };
 const TEXTE = {
@@ -815,40 +821,45 @@ const TEXTE = {
           abschnitt: 'Auf einen Blick', zeilen: [['heart-pulse', 'Markierung', 'Wer Reinigung oder Wiederbelebung braucht'],
             ['share-2', 'Teilen', 'Ganzes Setup als eine Zeile'], ['plug', 'Braucht (Meter)', 'IINACT'],
             ['download', 'Installation', 'Eigenes Dalamud-Repo']], los: ['Mehr erfahren', 'arrow-right'] } },
-  Uhrmacher: { symbol: 'timer', link: null,
-    en: { ort: 'Watchmaker', marke: 'Watchmaker · Timer', kicker: 'By Florian Kierski', titel: 'Timer',
-          unter: ['Subathon timer', 'OBS', 'Streamlabs'],
-          text: 'A subathon countdown for streamers, as a browser source for OBS and Streamlabs.',
-          chips: [['timer', 'Countdown', 'For subathons'], ['monitor-play', 'Browser source', 'OBS, Streamlabs'],
-                  ['log-in', 'Login', 'Edit your timer']],
-          abschnitt: 'Status', zeilen: [['construction', 'Status', 'In planning']],   // Livegang G: ohne Startdatum
-          los: ['Not live yet', 'construction'] },
-    de: { ort: 'Uhrmacher', marke: 'Uhrmacher · Timer', kicker: 'Von Florian Kierski', titel: 'Timer',
-          unter: ['Subathon-Timer', 'OBS', 'Streamlabs'],
-          text: 'Ein Subathon-Countdown für Streamer, als Browserquelle für OBS und Streamlabs.',
-          chips: [['timer', 'Countdown', 'Für Subathons'], ['monitor-play', 'Browserquelle', 'OBS, Streamlabs'],
-                  ['log-in', 'Login', 'Timer selbst bearbeiten']],
-          abschnitt: 'Status', zeilen: [['construction', 'Status', 'In Planung']],
-          los: ['Noch nicht live', 'construction'] } },
+  // Runde 108: aus dem Uhrmacher (Timer verworfen) wird die Galerie PROJECTS; der Schlüssel bleibt „Uhrmacher“
+  // (Teile in der GLB). Der Knopf öffnet die Galerie-Seite (projekte.html, Adresse /projects).
+  Uhrmacher: { symbol: 'image', link: '/projects',
+    en: { ort: 'Gallery', marke: 'Gallery · Projects', kicker: 'By Florian Kierski', titel: 'Projects',
+          unter: ['Gallery', 'All projects'],
+          text: 'All my projects in one place, the newest stands in the middle.', chips: [],
+          abschnitt: 'On the walls', zeilen: [
+            ['server', 'TS6Hambot', 'TeamSpeak 6 bot', `${GH}/TS6Hambot`],
+            ['gamepad-2', 'HamMeter', 'FFXIV, Aion 2', `${GH}/HamMeter`],
+            ['layout-grid', 'WispUI', 'FFXIV', `${GH}/WispUI`]],
+          los: ['Open gallery', 'arrow-right'] },
+    de: { ort: 'Galerie', marke: 'Galerie · Projekte', kicker: 'Von Florian Kierski', titel: 'Projekte',
+          unter: ['Galerie', 'Alle Projekte'],
+          text: 'Alle meine Projekte an einem Ort, das neueste steht in der Mitte.', chips: [],
+          abschnitt: 'An den Wänden', zeilen: [
+            ['server', 'TS6Hambot', 'Bot für TeamSpeak 6', `${GH}/TS6Hambot`],
+            ['gamepad-2', 'HamMeter', 'FFXIV, Aion 2', `${GH}/HamMeter`],
+            ['layout-grid', 'WispUI', 'FFXIV', `${GH}/WispUI`]],
+          los: ['Zur Galerie', 'arrow-right'] } },
   Kiosk: { symbol: 'newspaper', link: '/devlog',
     // Livegang G (Florian): je Projekt der Link zum Repo, LumenUI raus (wird nicht weiterentwickelt), HamMeter für
     // FFXIV muss nicht rein; die Versionen stehen von Hand da und bleiben (J, 23.10.), keine automatischen.
+    // 01.12.: Timer verworfen (Florian), TS6Hambot dazu, WispUI 0.2.1, Website live.
     // Englisch „Newsstand“ statt „Kiosk“ (Livegang F, Florians Wahl).
-    en: { ort: 'Newsstand', marke: 'Newsstand · Devlog', kicker: 'News', titel: 'Devlog', unter: ['Updates', 'All projects'],
+    en: { ort: 'Newsstand', marke: 'Newsstand · Devlog', kicker: 'News', titel: 'Devlog', unter: ['Updates', 'Release notes'],
           text: 'What I am working on, and where each project lives on GitHub.', chips: [],
           abschnitt: 'Projects', zeilen: [
+            ['server', 'TS6Hambot for TeamSpeak 6', '1.0.1 beta', `${GH}/TS6Hambot`],
             ['gamepad-2', 'HamMeter for Aion 2', '0.4.0', `${GH}/HamMeter-Aion2`],
-            ['layout-grid', 'WispUI for FFXIV', '0.2.0', `${GH}/WispUI`],
-            ['timer', 'Timer', 'In planning'],
-            ['globe', 'This website', 'In progress', `${GH}/floriankierski.de`]],
+            ['layout-grid', 'WispUI for FFXIV', '0.2.1', `${GH}/WispUI`],
+            ['globe', 'This website', 'Live', `${GH}/floriankierski.de`]],
           los: ['Open devlog', 'arrow-right'] },
     de: { ort: 'Kiosk', marke: 'Kiosk · Devlog', kicker: 'Neuigkeiten', titel: 'Devlog',
-          unter: ['Updates', 'Alle Projekte'], text: 'Woran ich gerade arbeite und wo jedes Projekt auf GitHub liegt.',
+          unter: ['Updates', 'Release Notes'], text: 'Woran ich gerade arbeite und wo jedes Projekt auf GitHub liegt.',
           chips: [], abschnitt: 'Projekte', zeilen: [
+            ['server', 'TS6Hambot für TeamSpeak 6', '1.0.1 Beta', `${GH}/TS6Hambot`],
             ['gamepad-2', 'HamMeter für Aion 2', '0.4.0', `${GH}/HamMeter-Aion2`],
-            ['layout-grid', 'WispUI für FFXIV', '0.2.0', `${GH}/WispUI`],
-            ['timer', 'Timer', 'In Planung'],
-            ['globe', 'Diese Website', 'In Arbeit', `${GH}/floriankierski.de`]],
+            ['layout-grid', 'WispUI für FFXIV', '0.2.1', `${GH}/WispUI`],
+            ['globe', 'Diese Website', 'Live', `${GH}/floriankierski.de`]],
           los: ['Zum Devlog', 'arrow-right'] } },
   // Wohnung: Florians Angaben im Chat (Runde 37); zwei Abschnitte (abschnitte: [[Titel, Zeilen], …])
   Wohnung: { symbol: 'home', link: null,
@@ -916,6 +927,7 @@ const SYMBOLE = {
   'share-2': '<circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />',
   'languages': '<path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" />',
   'timer': '<line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" />',
+  'image': '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />',   // Runde 108: Galerie
   'monitor-play': '<path d="M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z" /><path d="M12 17v4" /><path d="M8 21h8" /><rect x="2" y="3" width="20" height="14" rx="2" />',
   'log-in': '<path d="m10 17 5-5-5-5" /><path d="M15 12H3" /><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />',
   'construction': '<rect x="2" y="6" width="20" height="8" rx="1" /><path d="M17 14v7" /><path d="M7 14v7" /><path d="M17 3v3" /><path d="M7 3v3" /><path d="M10 14 2.3 6.3" /><path d="m14 6 7.7 7.7" /><path d="m8 6 8 8" />',
