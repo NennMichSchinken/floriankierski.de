@@ -296,6 +296,19 @@
   #nacht.nacht { background: rgba(47, 56, 102, .94); color: #ffe2a0; }
   #nacht.nacht .sonne { opacity: 0; transform: rotate(50deg) scale(.5); }
   #nacht.nacht .mond { opacity: 1; transform: none; }
+  /* Runde 118: Hinweis bei Software-Grafik (Grafikbeschleunigung im Browser aus), rund wie die Sprachwahl, oben rechts
+     unter Nacht und Sprache (neben der Stationsleiste links ist dort immer Platz, auch bei niedrigem Fenster); am Handy
+     über die ganze Breite. ✕ schließt ihn bis zum nächsten Laden. */
+  #grafik { position: fixed; top: 64px; right: 16px; z-index: 3; box-sizing: border-box; width: max-content;
+    max-width: min(560px, calc(100vw - 420px)); display: flex; align-items: center; gap: 10px;
+    padding: 8px 8px 8px 18px; border-radius: 22px; background: rgba(255, 249, 242, .96); color: var(--ink);
+    box-shadow: 0 3px 12px rgba(45, 43, 69, .14); font: 600 13px/1.35 'Hanken Grotesk', system-ui, sans-serif; }
+  #grafik[hidden], body.standbild #grafik, body.karte-offen #grafik { display: none; }   /* Ladenkarte links: Platz lassen */
+  #grafik button { flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: #f1ecef; color: var(--ink); font: 700 14px/1 system-ui, sans-serif; }
+  #grafik button:hover { background: #e6dee3; }
+  #grafik button:focus-visible { outline: 3px solid #ff8a5c; outline-offset: 2px; }
+  @media (max-width: 760px) { #grafik { left: 16px; max-width: none; width: auto; } }
   @media (prefers-reduced-motion: reduce) {
     .schwingt { animation: none; }
     #karte .flaeche, #marker, .marker, .marker *, #tour, .station, #standbild, #nacht, #nacht svg { transition: none; }
@@ -645,9 +658,23 @@
   el.querySelector('.tipp').textContent = zusammen(matchMedia('(pointer: coarse)').matches ? T.tippTouch : T.tipp);
   status.textContent = T.laedt;
   el.querySelector('.rolle').textContent = zusammen(T.rolle);
-  let webgl = false, gemeldet = false;
-  try { const c = document.createElement('canvas'); webgl = !!(c.getContext('webgl2') || c.getContext('webgl')); }
-  catch (e) { /* kein WebGL */ }
+  let webgl = false, gemeldet = false, software = false;
+  // Runde 118: Software-Grafik erkennen (Grafikbeschleunigung im Browser aus: Chrome/Brave/Edge rechnen dann mit
+  // SwiftShader auf dem Prozessor; ohne Grafiktreiber „Microsoft Basic Render Driver“, unter Linux llvmpipe). Chrome
+  // nennt unter RENDERER nur „WebKit WebGL“, den echten Namen gibt erst die Erweiterung. ?grafik=software zum Testen.
+  try {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    webgl = !!gl;
+    if (gl) {
+      let name = String(gl.getParameter(gl.RENDERER) || '');
+      const info = /webkit webgl/i.test(name) && gl.getExtension('WEBGL_debug_renderer_info');
+      if (info) name = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '');
+      software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+      const weg = gl.getExtension('WEBGL_lose_context');
+      if (weg) weg.loseContext();                             // Probe freigeben (Browser erlauben nur wenige Kontexte)
+    }
+  } catch (e) { /* kein WebGL */ }
+  if (new URLSearchParams(location.search).get('grafik') === 'software') software = true;
   function fehler(text, knopf) {
     clearInterval(uhr);
     el.classList.add('fehler');
@@ -669,7 +696,7 @@
   }
   const uhr = setInterval(zeige, 40);
   const L = window.LADEN = {
-    webgl,
+    webgl, software,
     farben(liste) { gemeldet = true; punkte.forEach((p, i) => p.style.setProperty('--f', liste[i])); },
     fortschritt(f, fast_) { el.classList.add('laeuft'); ziel = f; fast = !!fast_; zeige(); },
     bereit: () => new Promise(r => setTimeout(r, Math.max(0, MIN - (performance.now() - beginn)))),   // MIN vorbei
@@ -695,6 +722,7 @@
 </nav>
 <nav id="recht" aria-label="Impressum, Datenschutz"><a href="impressum.html" data-seite="impressum">Legal notice</a>
   <span aria-hidden="true">·</span><a href="datenschutz.html" data-seite="datenschutz">Privacy</a></nav>
+<div id="grafik" role="status" hidden><span></span><button type="button">✕</button></div>
 <button id="nacht" type="button" hidden aria-pressed="false">
   <svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g
     stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
@@ -1284,7 +1312,25 @@ function beschrifteRecht() {
   n.title = sprache === 'de' ? 'Nacht' : 'Night';
   n.setAttribute('aria-label', n.title);
   document.documentElement.style.setProperty('--sprachbreite', $('sprachwahl').offsetWidth + 'px');
+  if (!GRAFIK.el.hidden) GRAFIK.text.textContent = grafikText();   // Runde 118: Hinweis bei Software-Grafik
+  GRAFIK.zu.title = sprache === 'de' ? 'Schließen' : 'Close';
+  GRAFIK.zu.setAttribute('aria-label', GRAFIK.zu.title);
 }
+// Runde 118: Hinweis zeigen, sobald der Ladebildschirm weg ist (grafikHinweis); ✕ schließt ihn bis zum nächsten Laden
+// (ohne Speicher im Browser, sonst gehörte er in die Datenschutzerklärung). Den Text erst nach dem Zeigen einsetzen,
+// sonst lesen Bildschirmleser den Status nicht vor.
+const GRAFIK = { el: $('grafik'), text: $('grafik').querySelector('span'), zu: $('grafik').querySelector('button') };
+function grafikText() {
+  return sprache === 'de'
+    ? 'Die Grafikbeschleunigung ist in deinem Browser aus, darum läuft die Gasse langsamer. Du kannst sie in den Browser-Einstellungen einschalten.'
+    : 'Hardware acceleration is turned off in your browser, so the alley runs slower. You can turn it on in your browser settings.';
+}
+function grafikHinweis() {
+  if (!LADEN.software) return;
+  GRAFIK.el.hidden = false;
+  requestAnimationFrame(() => { GRAFIK.text.textContent = grafikText(); });
+}
+GRAFIK.zu.onclick = () => { GRAFIK.el.hidden = true; GRAFIK.text.textContent = ''; };
 RECHT.addEventListener('click', e => {
   const a = e.target.closest('a[data-seite]');
   if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); SEITE.oeffne(a.dataset.seite); }
@@ -1370,9 +1416,10 @@ const halt = () => new Promise(() => {});                   // hält das Modul a
 if (!LADEN.webgl || NUR_BILD) { await standbild(false); await halt(); }
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: true });
+  // Runde 118: mit Software-Grafik ohne Kantenglättung und höchstens Pixeldichte 1 (lässt sich später nicht umstellen)
+  renderer = new THREE.WebGLRenderer({ antialias: !LADEN.software, powerPreference: 'high-performance', stencil: true });
 } catch (e) { await standbild(false); await halt(); }        // WebGL gemeldet, aber kein Kontext (Treiber, Sperrliste)
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, LADEN.software ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;          // wie Blender „Standard“: Farben genau wie gewählt
@@ -1724,9 +1771,17 @@ function setzeGrenzen(z) {
 }
 // Ziel bleibt im Block samt Gleisring (sonst zoomt man auf den Boden draußen)
 const imBlock = p => p.set(clamp(p.x, -11, 35), clamp(p.y, 0, 28), clamp(p.z, -35, 11));
+// Runde 118 (Florian: beim Freund stand „✕ HOME“ nach einem Scrollschritt da, der Klick flog kaum sichtbar zurück und
+// wirkte wie nichts): der Knopf erst bei deutlicher Nähe (unter 80 % der Startentfernung oder Ziel über 3 m verschoben,
+// etwa zwei bis drei Rasten). „nah“ selbst (Drehen steht, hinausscrollen = zurück) gilt weiter wie bisher.
+const deutlichNah = () => soll.dist < START.dist * 0.8 || sollZiel.distanceTo(START.ziel) > 3;
+function zeigeHome() {
+  const d = raum || (nah && deutlichNah()) ? 'inline-block' : 'none';
+  if ($('home').style.display !== d) $('home').style.display = d;
+}
 function setzeNah(an) {
   nah = an;
-  $('home').style.display = an || raum ? 'inline-block' : 'none';
+  zeigeHome();
   if (modus === 'uebersicht') grenzen.az = an ? [soll.az - 0.8, soll.az + 0.8] : null;
 }
 // Unsichtbare Hülle (Florians Idee, 02.10.): Höhenprofil aller Objekte in 0,5-m-Feldern, beim Laden aus den Ecken der
@@ -1823,6 +1878,7 @@ function kamera(now, dt) {
   if (modus === 'uebersicht') {
     const jetzt = soll.dist < START.dist * 0.9 || sollZiel.distanceTo(START.ziel) > 0.3;
     if (jetzt !== nah) setzeNah(jetzt);
+    else if (nah) zeigeHome();                              // Runde 118: erst bei deutlicher Nähe
   }
   // Zeiger auf einem Marker oder „Drehen“ aus: sanft ab- und wieder anlaufen (Runde 44, Florian: blieb sofort stehen),
   // drehK geht in DREH_WEICH s von 1 auf 0, das Tempo folgt mit weichem Ein- und Auslauf. Beim Ziehen und in der Nähe
@@ -2939,6 +2995,7 @@ function starteAuftakt() {
     aufbauSchritt(aufbau.t0);
   }
   LADEN.fertig();
+  grafikHinweis();                                          // Runde 118
 }
 performance.mark('gasse:vorbereitet');
 await pause();
@@ -3058,10 +3115,60 @@ Object.assign(window.__dbg, { JZ, JAHR, KUPPEL, FLOCKEN, SCHNEESCHICHT, LICHTHOF
   nacht: z => { if (z !== undefined) { nachtZiel = z ? 1 : 0; nachtKnopf(); }   // nur zum Testen (wird nicht gemerkt)
                 return { ziel: nachtZiel, k: nachtK, licht: lichtP, nachtlicht: nlK }; } });
 
+// ---------------------------------------------------------------- Bremse (Runde 118)
+// Florian (ein Freund: „laggt, fühlt sich wie 30 FPS an“, Grafikbeschleunigung im Browser war aus): Nach dem Aufbau
+// misst die Gasse die Abstände der Bilder. Liegt ihr Median zweimal hintereinander (je 2 s) über 22 ms (unter etwa
+// 45 Bildern/s), geht es eine Stufe herunter: Pixeldichte 1,5, dann 1, dann halb so viele Flocken, mit Software-Grafik
+// zuletzt Pixeldichte 0,75. Stufen, die nichts ändern (Bildschirm schon bei 1, kein Winter), werden übersprungen. Nur
+// nach unten, nie wieder hoch (sonst springt die Schärfe hin und her). Jede Stufe steht als „gasse:bremse-n“ im ?messen.
+const bremse = (() => {
+  const pr = p => () => {
+    if (renderer.getPixelRatio() <= p) return false;
+    renderer.setPixelRatio(p);                              // setzt die Größe des Bildes neu (setSize)
+    return true;
+  };
+  const STUFEN = [pr(1.5), pr(1), () => { if (!FLOCKEN) return false; FLOCKEN.anteil(0.5); return true; },
+                  () => LADEN.software && pr(0.75)()];
+  let stufe = 0, vor = null, abstaende = [], summe = 0, schlecht = 0, ruheBis = 0;
+  const zurueck = () => { abstaende = []; summe = 0; };
+  return {
+    get stufe() { return stufe; },
+    schritt(now) {
+      if (stufe >= STUFEN.length || auftakt || aufbau || document.hidden || now < ruheBis) {
+        vor = null; zurueck(); return;
+      }
+      const d = vor === null ? null : now - vor;
+      vor = now;
+      if (d === null) return;
+      // Lücken über 1 s (Rechner schlief, Fenster verschoben) nicht mitzählen; langsame Bilder zählen (auf 250 ms
+      // gekappt), sonst füllte eine Software-Grafik unter 4 Bildern/s nie ein Fenster (zweiter Blick, Runde 118)
+      if (d > 1000) { zurueck(); return; }
+      abstaende.push(Math.min(d, 250)); summe += d;
+      if (summe < 2000) return;
+      const a = abstaende.sort((x, y) => x - y), q = k => a[Math.min(a.length - 1, Math.floor(a.length * k))];
+      const median = q(0.5);
+      zurueck();
+      // Begrenzt der Browser selbst (Energiesparmodus, Safari „Stromsparmodus“) oder der Bildschirm auf 30 Hz, kommen
+      // die Bilder genau gleichmäßig alle 33,3 ms, die Grafik langweilt sich; Schärfe zu senken brächte nichts.
+      // Überlastung schwankt (16,7/33,3/50 ms je nach Blick und Schnee). Mit Software-Grafik zählt es immer.
+      const takt = Math.abs(median - 33.3) < 1.5 && q(0.9) - q(0.1) < 2;
+      schlecht = median > 22 && (!takt || LADEN.software) ? schlecht + 1 : 0;
+      if (schlecht < 2) return;
+      schlecht = 0;
+      let wirkt = false;
+      while (stufe < STUFEN.length && !(wirkt = STUFEN[stufe++]())) { /* Stufe ohne Wirkung: gleich die nächste */ }
+      if (wirkt) performance.mark('gasse:bremse-' + stufe);
+      ruheBis = now + 1000;                                 // kurz warten, bis sich die neue Last einpendelt
+    },
+  };
+})();
+Object.assign(window.__dbg, { bremse });                    // nur zum Testen
+
 // ---------------------------------------------------------------- Schleife
 let letzterPick = 0, vorher = performance.now();
 renderer.setAnimationLoop(async now => {
   if (SEITE.verdeckt) { vorher = now; return; }             // Unterseite deckt die Gasse: nichts zeichnen (Runde 62);
+  bremse.schritt(now);                                      // Runde 118
   if (auftakt) starteAuftakt();                             // nach direktem Einstieg beginnt der Auftakt beim Schließen
   const dt = Math.min(0.1, (now - vorher) / 1000);
   vorher = now;

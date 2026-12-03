@@ -441,6 +441,11 @@ export function schneefall(THREE, { karte, handy = false, ruhig = false }) {
   }
   const vorne = new THREE.Vector3();
   return { pts: gruppe, mats,
+    // Runde 118 (Bremse in der Gasse): nur noch den Anteil k zeichnen; die Flocken liegen zufällig verteilt, darum
+    // dünnt das gleichmäßig aus
+    anteil(k) {
+      for (const p of gruppe.children) p.geometry.setDrawRange(0, Math.round(p.geometry.attributes.position.count * k));
+    },
     schritt(t, camera, renderer) {
       camera.getWorldDirection(vorne);
       const px = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
