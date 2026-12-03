@@ -17,7 +17,7 @@
       "en": {
         "unter": "Admin bot for TeamSpeak 6",
         "kurz": "An admin bot with a web dashboard for a TeamSpeak 6 server: ranks, permissions, game servers, AFK mover and Twitch announcements, in English and German.",
-        "fakten": [["Language", "Python, no dependencies"], ["Runs on", "Docker Compose, Pterodactyl/Pelican or plain Python"], ["Status", "1.0.1, beta"]],
+        "fakten": [["Language", "Python, no dependencies"], ["Runs on", "Docker Compose, Pterodactyl/Pelican or plain Python"], ["Status", "1.1.1, beta"]],
         "gemacht": [
           "Decided what the bot does and how the dashboard works: permissions in plain words like on Discord, a setup in five steps.",
           "Designed the dashboard and tested the bot.",
@@ -28,7 +28,7 @@
       "de": {
         "unter": "Admin-Bot für TeamSpeak 6",
         "kurz": "Ein Admin-Bot mit Web-Dashboard für einen TeamSpeak-6-Server: Ränge, Rechte, Spieleserver, AFK-Mover und Twitch-Meldungen, auf Deutsch und Englisch.",
-        "fakten": [["Sprache", "Python, ohne fremde Bibliotheken"], ["Läuft auf", "Docker Compose, Pterodactyl/Pelican oder reinem Python"], ["Stand", "1.0.1, Beta"]],
+        "fakten": [["Sprache", "Python, ohne fremde Bibliotheken"], ["Läuft auf", "Docker Compose, Pterodactyl/Pelican oder reinem Python"], ["Stand", "1.1.1, Beta"]],
         "gemacht": [
           "Festgelegt, was der Bot kann und wie das Dashboard funktioniert: Rechte in Klartext wie bei Discord, Einrichtung in fünf Schritten.",
           "Das Dashboard gestaltet und den Bot getestet.",
